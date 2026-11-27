@@ -10,6 +10,22 @@ Application web du secrétariat des évaluations du second cycle du Collège Fra
 | Variante Render (site statique) | https://ai721-astra-luz.onrender.com (après création du Blueprint) |
 | Version hors ligne | `livrables/AI721_ASTRA_LUZ_2.0_hors_ligne.html` |
 
+## Version 2.2 : publication conforme
+
+| Point | Mise en œuvre |
+|---|---|
+| Politique de confidentialité | `confidentialite.html` (page autonome) et fenêtre dans l'application ; renvoie à la loi n° 2024/017 du 23 décembre 2024 |
+| Conditions générales d'utilisation | `conditions.html` et fenêtre dans l'application |
+| Clés secrètes hors du front-end | aucune clé privée côté navigateur ; contrôle automatique des secrets dans `src/build.py`, qui bloque la publication en cas de détection |
+| HTTPS forcé | redirection dans `assets/web.js`, directive `upgrade-insecure-requests` ; en-tête HSTS sur Render |
+| Bandeau de consentement | aucun cookie ; seul stockage facultatif (dernière préfecture et situation) soumis à accord, modifiable par « Cookies et stockage » |
+| Titres et descriptions meta | titre par écran, description, URL canonique |
+| Image d'aperçu | `og-image.jpg` 1200 × 630, balises Open Graph et Twitter |
+| Favicon | `favicon.ico` (16, 32, 48 px) et icônes PNG |
+| Sitemap et robots.txt | `sitemap.xml`, `robots.txt` |
+| Texte alternatif | logos, codes-barres et graphiques décrits |
+| Images compressées | JPEG progressif, PNG optimisés, polices WOFF2 |
+
 ## Version 2.1 : accès sécurisé et synthèse des notes
 
 - Page d'accès : les interfaces des trois préfectures et de la coordination exigent un compte ; seule la démonstration (données fictives) reste libre.
@@ -54,4 +70,4 @@ cd docs && node cdc2.js && node manuel2.js && python3 convert.py AI721_ASTRA_LUZ
 
 Les diagrammes se rendent avec `node scripts/render-uml.cjs /tmp/libs/mermaid-10.9.1/package/dist/mermaid.min.js`.
 
-Commanditaire : ABBÉ NKODO MANGA, coordonnateur du second cycle. Éditeur : AI721 TECH STUFF.
+Commanditaire : ABBÉ NKODO MANGA, Principal et Préfet du second cycle. Éditeur : AI721 TECH STUFF. Une application de AI721 : *Per ardua, ad astra.*

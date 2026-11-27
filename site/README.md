@@ -15,6 +15,12 @@ Cette branche `gh-pages` contient le site prêt à servir. Elle ne contient aucu
 
 https://andje30.github.io/ai721-exam-management/
 
+## Publication (version 2.2)
+
+- HTTPS : laisser cochée la case **Enforce HTTPS** (Settings › Pages). Le site redirige aussi lui-même le HTTP vers le HTTPS.
+- Référencement : `sitemap.xml` liste l'application et ses deux pages d'information. Sur une adresse `andje30.github.io/ai721-exam-management/`, les moteurs ne lisent le `robots.txt` qu'à la racine du domaine : déclarer le sitemap dans Google Search Console. Sur Render, `robots.txt` est à la racine et s'applique directement.
+- Aperçu dans les réseaux sociaux : `og-image.jpg` (1200 × 630).
+
 ## Activer GitHub Pages (une seule fois)
 
 1. Sur github.com, ouvrir le dépôt ANDJE30/ai721-exam-management, puis **Settings › Pages**.

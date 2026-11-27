@@ -2,7 +2,7 @@
 /* =====================================================================
    AI721_ASTRA_LUZ_2.0 — noyau : constantes, utilitaires, stockage, état
    ===================================================================== */
-const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.1.0', build: '2026-11', site: 'https://andje30.github.io/ai721-exam-management/' };
+const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.2.0', build: '2026-11', editor: 'AI721', motto: 'Per ardua, ad astra.', site: 'https://andje30.github.io/ai721-exam-management/' };
 
 const LEVELS = [
   { id: '2nde', code: 1, nom: 'Seconde', pref: 'Préfecture de Seconde', roman: '2nde' },
@@ -74,7 +74,7 @@ const DEFAULT_SETTINGS = {
   ville: 'Yaoundé',
   annee: '2026-2027',
   coordo: 'ABBÉ NKODO MANGA',
-  coordoTitre: 'Coordonnateur du second cycle',
+  coordoTitre: 'Principal et Préfet du second cycle',
   prefets: { '2nde': '', '1ere': '', 'tle': '' },
   enteteFR: 'RÉPUBLIQUE DU CAMEROUN\nPaix – Travail – Patrie\nMINISTÈRE DES ENSEIGNEMENTS SECONDAIRES\nSECRÉTARIAT À L’ÉDUCATION DE L’ARCHIDIOCÈSE DE YAOUNDÉ\nCOLLÈGE FRANÇOIS-XAVIER VOGT',
   enteteEN: 'REPUBLIC OF CAMEROON\nPeace – Work – Fatherland\nMINISTRY OF SECONDARY EDUCATION\nEDUCATION SECRETARIAT OF THE ARCHDIOCESE OF YAOUNDÉ\nFRANÇOIS-XAVIER VOGT COLLEGE',
@@ -116,12 +116,17 @@ function deepMerge(a, b) {
 }
 /* Mise à jour 2.1 : nouveau coordonnateur du second cycle */
 const OLD_COORDO = ['M. ANDJE IBOT Georges'];
+/* Mise à jour 2.2 : fonction « Principal et Préfet du second cycle » (schéma 22, appliqué une seule fois) */
+const OLD_TITRES = ['', 'Coordonnateur du second cycle', 'Coordonnateur d’informatique du second cycle', "Coordonnateur d'informatique du second cycle"];
 function migrateSettings(st) {
   let ch = false;
-  if (!st.coordo || OLD_COORDO.includes(st.coordo)) { if (st.coordo !== DEFAULT_SETTINGS.coordo) ch = true; st.coordo = DEFAULT_SETTINGS.coordo; if (!st.coordoTitre || /^Coordonnateur d.informatique du second cycle$/.test(st.coordoTitre)) st.coordoTitre = DEFAULT_SETTINGS.coordoTitre; }
+  if (!st.coordo || OLD_COORDO.includes(st.coordo)) { if (st.coordo !== DEFAULT_SETTINGS.coordo) ch = true; st.coordo = DEFAULT_SETTINGS.coordo; }
+  if ((+st.schema || 0) < 22) { if (OLD_TITRES.includes(st.coordoTitre || '')) st.coordoTitre = DEFAULT_SETTINGS.coordoTitre; st.schema = 22; ch = true; }
   if (st.seuilProbleme === undefined) st.seuilProbleme = 50;
   return ch;
 }
+/* Libellé de signature du coordonnateur : « Le Principal et Préfet du second cycle » */
+const coordSig = () => 'Le ' + (S.settings.coordoTitre || 'Coordonnateur du second cycle');
 async function sha256(txt) {
   try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
   catch (e) { let h = 0; for (const c of txt) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; }

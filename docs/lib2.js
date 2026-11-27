@@ -77,7 +77,7 @@ function fig(file, cap, widthPx = 600, maxH = 760) {
 }
 
 /* Couverture : icône, bandeau vert, bande tricolore, tableau d'identité */
-function cover({ label, title, subtitle, meta, icon }) {
+function cover({ label, title, subtitle, meta, icon, motto }) {
   const out = [];
   const ic = fs.readFileSync(icon);
   out.push(new Paragraph({ spacing: { before: 200, after: 100 }, children: [new ImageRun({ type: 'png', data: ic, transformation: { width: 98, height: 98 }, altText: { title: 'Icône', description: 'Icône de l’application', name: 'icone' } })] }));
@@ -85,7 +85,8 @@ function cover({ label, title, subtitle, meta, icon }) {
   const band = new TableCell({ columnSpan: 3, width: { size: CONTENT, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: GREEN }, borders: noBorders, margins: { top: 360, bottom: 360, left: 320, right: 320 }, children: [
     new Paragraph({ spacing: { after: 140 }, children: [new TextRun({ text: fr(label), bold: true, color: GOLD_L, size: 20, font: FONT })] }),
     new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: fr(title), bold: true, color: 'FFFFFF', size: 56, font: FONT })] }),
-    new Paragraph({ spacing: { line: 268, lineRule: 'auto', after: 100 }, children: [new TextRun({ text: fr(subtitle), color: MINT, size: 25, font: FONT })] })] });
+    new Paragraph({ spacing: { line: 268, lineRule: 'auto', after: 100 }, children: [new TextRun({ text: fr(subtitle), color: MINT, size: 25, font: FONT })] }),
+    ...(motto ? [new Paragraph({ spacing: { before: 120, after: 0 }, children: [new TextRun({ text: fr(motto[0]), color: GOLD_L, size: 21, font: FONT }), new TextRun({ text: fr(motto[1]), color: GOLD_L, size: 21, font: FONT, italics: true })] })] : [])] });
   const tri = (fill, w) => new TableCell({ width: { size: w, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill }, borders: noBorders, children: [new Paragraph({ spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' }, children: [new TextRun({ text: ' ', size: 4 })] })] });
   out.push(new Table({ width: { size: CONTENT, type: WidthType.DXA }, columnWidths: w3, layout: TableLayoutType.FIXED, alignment: AlignmentType.CENTER, rows: [new TableRow({ children: [band] }), new TableRow({ height: { value: 600, rule: 'exact' }, children: [tri('0B8A4D', w3[0]), tri('CE1126', w3[1]), tri('FCD116', w3[2])] })] }));
   out.push(new Paragraph({ spacing: { before: 0, after: 600 }, children: [] }));
@@ -96,7 +97,7 @@ function cover({ label, title, subtitle, meta, icon }) {
 }
 function tocBlock(range = '1-2') {
   return [new Paragraph({ spacing: { before: 0, after: 100 }, children: [new TextRun({ text: 'Sommaire', bold: true, color: GREEN, size: 34, font: FONT })] }),
-    new TableOfContents('Sommaire', { hyperlink: true, headingStyleRange: range }), PB()];
+    new TableOfContents('Sommaire', { hyperlink: true, headingStyleRange: range }), new Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' }, children: [] })];
 }
 function signatureBlock(labels) {
   const w = Math.floor(CONTENT / labels.length); const ws = labels.map(() => w);

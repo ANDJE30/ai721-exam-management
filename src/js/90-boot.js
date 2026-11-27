@@ -5,6 +5,7 @@ const withTimeout = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
 function onHash() { if (!boot.hash) { boot.hash = true; window.addEventListener('hashchange', route); } }
 async function boot() {
   S.ui.sit = lsGet('sit', null);
+  setTimeout(showConsentBanner, 700);
   $('#app').innerHTML = `<div class="home"><section class="hero" style="padding-bottom:60px"><div class="in-hero"><div class="ttl"><div class="eyebrow">Secrétariat des évaluations</div><h1>AI721 <em>ASTRA LUZ</em> 2.0</h1><p>Ouverture de la base de données…</p></div></div></section></div>`;
   let db = null;
   if (window.claude && typeof window.claude.use === 'function') {

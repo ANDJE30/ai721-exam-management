@@ -64,7 +64,7 @@ function pdfHeaderEtab(doc, title, sub) {
   doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.text('Date d’édition :', x0 + b1 + b2 + 2, r2 + 4.2);
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(new Date().toLocaleDateString('fr-FR'), x0 + b1 + b2 + 2, r2 + 9.2);
   const r3 = r2 + h2; doc.setFillColor(242, 242, 242); doc.rect(x0, r3, w, h3, 'F');
-  const resp = lvId && st.prefets?.[lvId] ? `Préfet adjoint : ${st.prefets[lvId]}` : `Coordonnateur du second cycle : ${st.coordo}`;
+  const resp = lvId && st.prefets?.[lvId] ? `Préfet adjoint : ${st.prefets[lvId]}` : `${st.coordoTitre || 'Coordonnateur du second cycle'} : ${st.coordo}`;
   doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(8); doc.text(pt(resp), x0 + w - 2, r3 + 3.8, { align: 'right' });
   doc.setDrawColor(0, 0, 0); doc.setLineWidth(.2);
   doc.line(x0, r2, x0 + w, r2); doc.line(x0, r3, x0 + w, r3);
@@ -302,7 +302,7 @@ function addReleves(doc, evs) {
       const abs = rows.filter(r => r.st === 'ABS').length;
       autoT(doc, { startY: y2, head: [['Présents', 'Absents', 'Moyenne', 'Note mini', 'Note maxi', 'Écart-type', `Notes >= ${S.settings.seuilReussite}`, 'Taux de réussite']], body: [[st.n, abs, fmtNote(st.mean), fmtNote(st.min), fmtNote(st.max), fmtNote(st.sd), st.pass, st.rate === null ? '—' : fmtNote(st.rate) + ' %']], bodyStyles: { halign: 'center', fontStyle: 'bold' }, headStyles: { fillColor: C_GOLD, textColor: 255, fontSize: 7.5, halign: 'center' } }, 'Statistiques');
       autoT(doc, { startY: doc.lastAutoTable.finalY + 2, head: [BIN_LABELS], body: [st.bins.map(String)], bodyStyles: { halign: 'center' }, headStyles: { fillColor: [70, 80, 106], textColor: 255, fontSize: 7.5, halign: 'center' } }, 'Répartition');
-      signatures(doc, doc.lastAutoTable.finalY + 6, ['L’Enseignant', 'Le Préfet adjoint', 'Le Coordonnateur']);
+      signatures(doc, doc.lastAutoTable.finalY + 6, ['L’Enseignant', 'Le Préfet adjoint', coordSig()]);
     }
   }
 }
@@ -314,7 +314,7 @@ function addPlanning(doc, levelIds, filt = {}) {
     doc.__ctx.level = (typeof e !== 'undefined' && e && e.level) ? levelById(e.level).pref : ((typeof lv !== 'undefined' && levelById(lv)) ? levelById(lv).pref : ''); let y = pdfHeader(doc, `PLANNING DES ÉVALUATIONS · ${levelById(lv).pref.toUpperCase()}`, [filt.trim ? `Trimestre ${filt.trim}` : '', filt.sit ? `Situation ${filt.sit}` : '', filt.from ? `du ${fmtDate(filt.from, 'short')}` : '', filt.to ? `au ${fmtDate(filt.to, 'short')}` : ''].filter(Boolean).join(' · ') || 'Toutes les évaluations enregistrées');
     if (!evs.length) { doc.setFontSize(10); doc.text('Aucune évaluation planifiée pour ces critères.', 12, y + 6); continue; }
     autoT(doc, { startY: y, head: [['Date', 'Créneau', 'Durée', 'T / S', 'Matière', 'Classes', 'Effectif', 'Salles', 'Statut']], body: evs.map(e => [fmtDate(e.date, 'dm'), `${fmtTime(e.start)} – ${fmtTime(e.end)}`, duree(e.start, e.end), `T${e.trim} S${e.sit}`, subjByCode(e.subj).nom, evalClassNames(e), String(candidatesOf(e).length), (e.placement?.rooms || []).map(r => r.nom).join(', ') || '—', STATUS[e.status]?.l || '']), columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 28 }, 2: { cellWidth: 15 }, 3: { cellWidth: 14, halign: 'center' }, 4: { cellWidth: 40 }, 6: { cellWidth: 16, halign: 'center' }, 8: { cellWidth: 26 } } }, `Planning ${levelById(lv).nom}`);
-    signatures(doc, doc.lastAutoTable.finalY + 6, ['Le Préfet adjoint', 'Le Coordonnateur', 'Visa du Censeur']);
+    signatures(doc, doc.lastAutoTable.finalY + 6, ['Le Préfet adjoint', coordSig(), 'Visa du Censeur']);
   }
 }
 /* 8. Rapport statistique */
@@ -353,7 +353,7 @@ function addPV(doc, e) {
   doc.setFontSize(10); doc.setFont('helvetica', 'normal');
   const txt = `Le ${fmtDate(new Date(e.anon?.at || Date.now()).toISOString().slice(0, 10))}, l’anonymat des copies de l’épreuve de ${subjByCode(e.subj).nom} (${levelById(e.level).nom}, trimestre ${e.trim}, situation ${e.sit}) composée le ${fmtDate(e.date)} a été levé par ${e.anon?.by || '…'} au moyen de l’application ${APP.name}. ${pr.total} copies étaient attendues ; ${pr.done - pr.abs} ont été notées et ${pr.abs} élève(s) ont été déclaré(s) absent(s). Les notes saisies sous code ont été rattachées aux élèves à partir de la table de correspondance générée le ${fmtDT(e.placement?.at)}. Aucune note n’a été modifiée après la levée d’anonymat sans mention au journal d’audit.`;
   doc.splitTextToSize(pt(txt), pw(doc) - 24).forEach(l => { doc.text(l, 12, y); y += 5; });
-  signatures(doc, y + 8, ['Le Secrétariat des évaluations', 'Le Préfet adjoint', 'Le Coordonnateur']);
+  signatures(doc, y + 8, ['Le Secrétariat des évaluations', 'Le Préfet adjoint', coordSig()]);
 }
 /* 10. Fiche de suivi d'un élève */
 function addFicheEleve(doc, sid) {

@@ -1,0 +1,58 @@
+<!-- title: Politique de confidentialité -->
+<!-- description: Données traitées par AI721_ASTRA_LUZ_2.0 au Collège François-Xavier Vogt : élèves, notes, comptes, stockage, sécurité, cookies et droits des personnes. -->
+<p class="lead">AI721_ASTRA_LUZ_2.0 sert au secrétariat des évaluations du second cycle du Collège François-Xavier Vogt de Yaoundé. Cette page dit quelles données l'application traite, où elles sont conservées, qui les voit et comment exercer ses droits. Version du 27 novembre 2026.</p>
+
+<h2 id="responsable">1. Responsable du traitement</h2>
+<p>Le Collège François-Xavier Vogt, établissement du Secrétariat à l'Éducation de l'Archidiocèse de Yaoundé, décide de l'usage des données. Son interlocuteur pour l'application est ABBÉ NKODO MANGA, Principal et Préfet du second cycle. L'application est éditée par AI721 ; l'éditeur ne reçoit aucune donnée du collège.</p>
+
+<h2 id="donnees">2. Données traitées</h2>
+<ul>
+<li>Élèves : matricule, nom, prénoms, sexe, date de naissance, classe, statut, notes, absences aux épreuves, rang et appréciation.</li>
+<li>Enseignants : civilité, nom, prénoms, téléphone, matières enseignées.</li>
+<li>Comptes : nom du titulaire, identifiant ou adresse e-mail, rôle, préfectures accessibles, empreinte du mot de passe, dates de connexion.</li>
+<li>Journal d'audit : date, auteur, nature et détail de chaque action sensible.</li>
+</ul>
+<p>La démonstration n'utilise que des données inventées. Le site ne contient ni publicité, ni outil de mesure d'audience, ni réseau social intégré.</p>
+
+<h2 id="finalites">3. Pourquoi ces données</h2>
+<p>Organiser les épreuves des six situations de l'année, anonymiser les copies par code-barres, saisir les notes, lever l'anonymat, éditer relevés, statistiques et synthèses par classe, et protéger l'accès à ces informations. Ces traitements relèvent de la mission d'enseignement et d'évaluation du collège.</p>
+<p>Ils se font dans le cadre de la loi n° 2024/017 du 23 décembre 2024 portant protection des données à caractère personnel au Cameroun, entrée en vigueur le 23 juin 2026.</p>
+
+<h2 id="stockage">4. Où les données sont conservées</h2>
+<ul>
+<li>Base locale : dans le navigateur du poste utilisé (stockage IndexedDB). Rien ne part vers un serveur.</li>
+<li>Base en ligne, si le collège l'active : Google Firebase (Cloud Firestore et Firebase Authentication), dans le projet du collège, à l'emplacement choisi lors de sa création.</li>
+<li>Version claude.ai : base partagée de l'application, ouverte aux seules personnes invitées par son propriétaire.</li>
+</ul>
+<p>Le site lui-même est servi par GitHub Pages (GitHub, Inc.). GitHub transmet les fichiers de l'application et ne reçoit aucune donnée d'élève ; comme tout hébergeur, il peut enregistrer l'adresse IP des visiteurs pour la sécurité de son service.</p>
+
+<h2 id="destinataires">5. Qui voit quoi</h2>
+<p>Le super administrateur voit les trois préfectures. Chaque préfet adjoint, agent du secrétariat ou lecteur ne voit que la préfecture attribuée à son compte. Pendant la saisie, aucun nom n'est affiché : les noms reviennent à la levée d'anonymat, faite par un compte habilité. Aucune donnée n'est vendue ni cédée à des tiers.</p>
+
+<h2 id="conservation">6. Durée de conservation</h2>
+<p>Épreuves et notes restent dans l'application pendant l'année scolaire. La fonction « Préparer une nouvelle année » les efface en gardant classes, matières, enseignants et salles. Les sauvegardes téléchargées sont archivées par le collège selon ses propres règles. Le compte d'un agent qui quitte ses fonctions est désactivé ; ses actions restent au journal.</p>
+
+<h2 id="securite">7. Sécurité</h2>
+<ul>
+<li>Accès par compte nominatif ; sans compte, seule la démonstration s'ouvre.</li>
+<li>Mots de passe conservés sous forme d'empreinte PBKDF2-SHA-256, jamais en clair ; en base en ligne, gérés par Firebase Authentication.</li>
+<li>Session verrouillée après 30 minutes d'inactivité ; connexion bloquée après cinq erreurs ; mot de passe redemandé avant une levée d'anonymat, une restauration ou un effacement.</li>
+<li>Échanges chiffrés (HTTPS) et politique de sécurité du contenu qui interdit le chargement de scripts extérieurs.</li>
+<li>Règles de sécurité de la base en ligne : un compte ne lit ni n'écrit hors de sa préfecture.</li>
+</ul>
+
+<h2 id="cookies">8. Cookies et stockage dans le navigateur</h2>
+<p>L'application ne dépose aucun cookie. Elle garde dans le navigateur ce qui est nécessaire à son fonctionnement :</p>
+<ul>
+<li>la session de l'onglet ouvert, effacée à la fermeture de l'onglet ou à la déconnexion ;</li>
+<li>les données de la base locale et celles de la démonstration ;</li>
+<li>le compteur d'essais de connexion manqués, la configuration de la base en ligne et le choix fait dans le bandeau d'information ;</li>
+<li>en base en ligne, le jeton de connexion de Firebase Authentication.</li>
+</ul>
+<p>Un seul stockage est facultatif : la mémorisation de la dernière préfecture et de la dernière situation consultées. Il n'est utilisé qu'avec votre accord, donné dans le bandeau d'information et modifiable à tout moment par le lien « Cookies et stockage » en bas de l'application.</p>
+
+<h2 id="droits">9. Vos droits</h2>
+<p>Élèves, parents ou tuteurs des élèves mineurs, enseignants et agents peuvent demander l'accès aux données qui les concernent et la rectification d'une donnée inexacte. La demande s'adresse par écrit au Principal et Préfet du second cycle, au Collège François-Xavier Vogt. Une réclamation peut aussi être portée devant l'Autorité de protection des données à caractère personnel créée par la loi du 23 décembre 2024.</p>
+
+<h2 id="modifications">10. Modifications</h2>
+<p>Cette politique suit les versions de l'application. Toute modification est datée en tête de page.</p>

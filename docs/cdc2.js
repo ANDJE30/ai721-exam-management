@@ -1,4 +1,4 @@
-// Cahier des charges AI721_ASTRA_LUZ_2.0, version 2.1, gabarit AI721
+// Cahier des charges AI721_ASTRA_LUZ_2.0, version 2.2, gabarit AI721
 const L = require('./lib2');
 const { P, H1, H2, H3, UL, OL, table, note, fig, cover, tocBlock, signatureBlock, build, CONTENT } = L;
 const subjects = require('./subjects.json').list;
@@ -10,20 +10,20 @@ const T = (head, rows, ws, cap, o = {}) => table(head, rows, ws.map(W), { firstB
 
 const body = [
   cover({
-    icon: __dirname + '/icone-astra-luz.png', label: 'CAHIER DES CHARGES FONCTIONNEL ET TECHNIQUE', title: 'AI721_ASTRA_LUZ_2.0',
+    icon: __dirname + '/icone-astra-luz.png', label: 'CAHIER DES CHARGES FONCTIONNEL ET TECHNIQUE', title: 'AI721_ASTRA_LUZ_2.0', motto: ['Une application de AI721 : ', 'Per ardua, ad astra.'],
     subtitle: 'Application web de suivi des évaluations du second cycle avec anonymat par code-barres, pour le Collège François-Xavier Vogt de Yaoundé, année scolaire 2026-2027',
     meta: [
       ['Projet', 'AI721_ASTRA_LUZ_2.0, application du secrétariat des évaluations du second cycle'],
       ['Établissement', 'Collège François-Xavier Vogt, Yaoundé (Secrétariat à l\'Éducation de l\'Archidiocèse de Yaoundé)'],
-      ['Commanditaire', 'ABBÉ NKODO MANGA, coordonnateur du second cycle'],
+      ['Commanditaire', 'ABBÉ NKODO MANGA, Principal et Préfet du second cycle'],
       ['Éditeur', 'AI721 TECH STUFF'],
       ['Document', 'Cahier des charges (spécifications fonctionnelles, techniques et conception UML)'],
-      ['Version', '2.1'],
+      ['Version', '2.2'],
       ['Date', '27/11/2026'],
-      ['Statut', 'Soumis à validation ; version 2.1 publiée à la même adresse que la 2.0'],
-      ['Historique', "1.0 : version claude.ai, code PIN. 2.0 : site GitHub Pages, base Firebase, application installable, en-tête du collège. 2.1 : comptes du super administrateur et des préfets adjoints, préfectures fermées aux visiteurs, synthèse des notes par classe."],
+      ['Statut', 'Soumis à validation ; version 2.2 publiée à la même adresse que les précédentes'],
+      ['Historique', "1.0 : claude.ai, code PIN. 2.0 : GitHub Pages, Firebase, application installable. 2.1 : comptes, préfectures cloisonnées, synthèse des notes. 2.2 : pages de confidentialité et de conditions, consentement au stockage, HTTPS forcé, politique de sécurité du contenu, référencement."],
       ['Accès', `${SITE} (GitHub Pages, chapitre 10) ; variante ${RENDER} ; version claude.ai sur invitation ; dépôt github.com/ANDJE30/ai721-exam-management`],
-      ['Destinataires', "Chef d'établissement, coordonnateur du second cycle, préfets adjoints de Seconde, de Première et de Terminale, secrétariat des évaluations"],
+      ['Destinataires', "Chef d'établissement, Principal et Préfet du second cycle, préfets adjoints de Seconde, de Première et de Terminale, secrétariat des évaluations"],
       ['Rédaction', 'Coordination d\'informatique du second cycle (AI721)']
     ]
   }),
@@ -43,7 +43,8 @@ const body = [
   ], [W(.17), W(.33), W(.42), W(.08)], { firstBold: true, caption: 'Classes du second cycle par préfecture' }),
   P('L\'année compte trois trimestres et six situations d\'évaluation, deux par trimestre. À chaque situation, chaque matière de chaque classe donne lieu à une épreuve, et les classes d\'un même niveau composent souvent la même matière le même jour. Avec 1 500 élèves et douze matières, une situation produit 18 000 copies ; l\'année en produit 108 000.'),
   P('Chaque copie doit recevoir un numéro anonyme, partir chez le correcteur, revenir avec une note et retrouver son auteur sans erreur. La version 1.0, publiée sur claude.ai, a montré que le circuit tient en une seule application. La version 2.0 la rend autonome : site web public gratuit, base de données du collège, comptes personnels.'),
-  P("La version 2.1 répond à la demande du coordonnateur du second cycle, ABBÉ NKODO MANGA. Les interfaces des préfectures se ferment à toute personne sans compte ; seul le super administrateur distribue les accès, et chaque préfet adjoint ne voit que son niveau. La démonstration reste ouverte pour la formation. À la fin d'une situation, chaque préfecture sort en PDF et en Excel la synthèse des notes de ses classes."),
+  P("La version 2.1 répond à la demande d'ABBÉ NKODO MANGA, Principal et Préfet du second cycle, qui coordonne le second cycle. Les interfaces des préfectures se ferment à toute personne sans compte ; seul le super administrateur distribue les accès, et chaque préfet adjoint ne voit que son niveau. La démonstration reste ouverte pour la formation. À la fin d'une situation, chaque préfecture sort en PDF et en Excel la synthèse des notes de ses classes."),
+  P("La version 2.2 prépare la diffusion du lien : politique de confidentialité et conditions générales d'utilisation, bandeau d'information sur le stockage, HTTPS forcé, politique de sécurité du contenu, contrôle des secrets avant chaque publication, titres et descriptions, image d'aperçu pour les réseaux sociaux, favicon, sitemap et robots.txt, textes alternatifs et images compressées."),
   note('La demande initiale nomme « PTI » la classe scientifique solo de Seconde, comme celle de Première. Pour éviter deux classes homonymes, l\'application l\'appelle 2TI. Le nom se change en une minute si la préfecture de Seconde en utilise un autre.', 'warn'),
   H2('1.2 Problématique'),
   UL([
@@ -65,6 +66,7 @@ const body = [
     ['Retrouver les copies manquantes', 'Liste des copies sans note par salle, à tout moment'],
     ['Contrôler la levée d\'anonymat', "Levée réservée au super administrateur et aux préfets adjoints qu'il habilite, mot de passe redemandé, refus du serveur pour tout autre compte, procès-verbal imprimable"],
     ['Fermer les préfectures', "Sans compte, seule la démonstration s'ouvre ; un préfet adjoint ne lit et ne modifie que sa préfecture"],
+    ['Diffuser le lien sans risque', "Les onze points de la liste de publication couverts : pages légales, consentement, HTTPS, aucun secret côté navigateur, référencement, aperçu social, accessibilité des images"],
     ['Repérer les difficultés', "Synthèse par classe en un PDF et un classeur Excel : moyenne, taux de réussite de la classe et par matière, matières sous 50 %"],
     ['Partager entre postes', 'Une note saisie sur un poste apparaît sur les autres en quelques secondes'],
     ['Travailler hors connexion', 'Application installable ; écritures mises en file et envoyées au retour du réseau'],
@@ -77,7 +79,7 @@ const body = [
   H1('2. Acteurs et profils utilisateurs'),
   P("Les interfaces des trois préfectures et la vue de coordination s'ouvrent seulement avec un compte. Personne ne crée son propre compte : le super administrateur, qui tient la coordination du second cycle, crée ceux des préfets adjoints et leur remet une fiche d'accès imprimée. Sans compte, on n'atteint que la démonstration, peuplée de données fictives."),
   table(['Profil', 'Qui', 'Ce qu\'il fait'], [
-    ['Super administrateur', "Coordonnateur du second cycle (ABBÉ NKODO MANGA) ou la personne qu'il désigne", "Les trois préfectures et la vue de coordination ; comptes et fiches d'accès, habilitation à la levée d'anonymat, paramètres, journal d'audit, sauvegarde et restauration ; levée d'anonymat"],
+    ['Super administrateur', "ABBÉ NKODO MANGA, Principal et Préfet du second cycle, ou la personne qu'il désigne", "Les trois préfectures et la vue de coordination ; comptes et fiches d'accès, habilitation à la levée d'anonymat, paramètres, journal d'audit, sauvegarde et restauration ; levée d'anonymat"],
     ['Préfet adjoint', 'Un par préfecture : Seconde, Première, Terminale', "Sa seule préfecture : planning, élèves, répartition, codes-barres, saisie, éditions, statistiques, synthèse des notes ; levée d'anonymat et corrections après levée si le super administrateur l'y habilite"],
     ['Secrétariat des évaluations', 'Agents du secrétariat', 'Préfecture attribuée : imports, répartition, éditions, absences, saisie des notes sous code'],
     ['Lecture seule', 'Enseignants, direction', 'Préfecture attribuée : consultation et éditions PDF, aucune écriture'],
@@ -154,7 +156,7 @@ const body = [
     ['EF-41', 'Statistiques matières × classes par situation ou pour l\'année, comparaison des classes, rapport PDF, export Excel.', 'P1'],
     ['EF-42', 'Recherche d\'un élève par nom ou matricule ; décodage de tout code-barres ; fiche de suivi d\'un élève ou de toute une classe en PDF.', 'P2'],
     ['EF-43', "Journal d'audit horodaté et nominatif, connexions comprises ; export Excel.", 'P1'],
-    ['EF-44', "Paramètres : identité, coordonnateur du second cycle, logo, en-tête, préfets adjoints, situation courante, seuil de réussite, seuil des matières à problème (50 %), délai de saisie, taille des lots, écart de double correction, connexion à la base en ligne.", 'P1'],
+    ['EF-44', "Paramètres : identité, coordonnateur du second cycle et sa fonction, logo, en-tête, préfets adjoints, situation courante, seuil de réussite, seuil des matières à problème (50 %), délai de saisie, taille des lots, écart de double correction, connexion à la base en ligne.", 'P1'],
     ['EF-45', "Sauvegarde complète en JSON (comptes compris, sous forme d'empreintes), restauration qui garde le compte du super administrateur, préparation de la nouvelle année.", 'P1'],
     ['EF-46', 'Mode de démonstration ouvert sans compte, avec 29 classes et environ 1 500 élèves fictifs, sans effet sur la base réelle.', 'P2']
   ], [.09, .81, .10], 'Exigences d\'analyse et d\'administration'),
@@ -167,6 +169,21 @@ const body = [
     ['EF-51', "Export Excel en un classeur de cinq feuilles : synthèse par classe, réussite par matière, détail classe et matière, matières à problème, moyennes des élèves.", 'P1'],
     ['EF-52', "Chaque préfet adjoint exporte la synthèse de sa préfecture ; le super administrateur peut réunir les trois préfectures dans un même fichier.", 'P2']
   ], [.09, .81, .10], 'Exigences de la synthèse des notes'),
+  H2('3.10 Publication et conformité du site'),
+  P("Ces exigences reprennent, point par point, la liste de publication jointe à la demande de la version 2.2."),
+  T(['Réf.', 'Exigence', 'Prio.'], [
+    ['EF-53', "Politique de confidentialité : page autonome [[confidentialite.html]] et fenêtre dans l'application ; responsable du traitement, données, finalités, cadre légal (loi n° 2024/017 du 23 décembre 2024), lieux de stockage, destinataires, conservation, sécurité, cookies, droits des personnes.", 'P1'],
+    ['EF-54', "Conditions générales d'utilisation : page [[conditions.html]] et fenêtre dans l'application ; accès, engagements, disponibilité, responsabilités, licences des bibliothèques, droit applicable.", 'P1'],
+    ['EF-55', "Aucune clé secrète côté navigateur. La construction inspecte chaque fichier publié (clés privées, jetons GitHub, AWS, Stripe, Anthropic ou OpenAI, Slack, comptes de service Google, mots de passe en clair) et bloque la publication au moindre résultat. La configuration Firebase, publique par conception, n'est pas un secret.", 'P1'],
+    ['EF-56', "HTTPS forcé : redirection du HTTP par le site lui-même, directive [[upgrade-insecure-requests]], option « Enforce HTTPS » de GitHub Pages, en-tête HSTS sur Render.", 'P1'],
+    ['EF-57', "Bandeau de consentement à la première visite : aucun cookie, stockage nécessaire décrit, stockage facultatif soumis à accord ; refus respecté ; choix modifiable par le lien « Cookies et stockage ».", 'P1'],
+    ['EF-58', "Titres et descriptions : titre propre à chaque écran et à chaque page, description, URL canonique.", 'P1'],
+    ['EF-59', "Image d'aperçu pour les réseaux sociaux : [[og-image.jpg]] de 1200 × 630 pixels, balises Open Graph et Twitter, texte alternatif.", 'P1'],
+    ['EF-60', "Favicon : [[favicon.ico]] (16, 32 et 48 pixels) et icônes PNG ; icône intégrée aux versions claude.ai et hors ligne.", 'P1'],
+    ['EF-61', "Sitemap et robots.txt : [[sitemap.xml]] liste l'application et ses deux pages d'information ; [[robots.txt]] autorise ces pages et déclare le sitemap.", 'P2'],
+    ['EF-62', "Texte alternatif : logos, codes-barres (« Code-barres 1 03 02 12 047 73 »), graphiques (valeurs décrites) et image d'aperçu ; images décoratives ignorées par les lecteurs d'écran.", 'P1'],
+    ['EF-63', "Images compressées : JPEG progressif, PNG optimisés sans perte, polices WOFF2 ; image d'aperçu de 66 Kio.", 'P2']
+  ], [.09, .81, .10], 'Exigences de publication'),
 
   H1('4. Règles de gestion'),
   T(['Réf.', 'Règle'], [
@@ -188,7 +205,8 @@ const body = [
     ['RG-16', "Moyenne générale d'un élève : moyenne de ses moyennes par matière, pondérée par les coefficients du programme de sa classe. Moyenne de la classe : moyenne des moyennes générales de ses élèves."],
     ['RG-17', "Taux de réussite d'une classe ou d'une matière : part des élèves dont la moyenne atteint le seuil de réussite (10/20 par défaut)."],
     ['RG-18', "Matière à problème : matière dont le taux de réussite dans la classe est inférieur à 50 % (seuil réglable de 5 à 95 %)."],
-    ['RG-19', "Mot de passe : dix caractères au moins, lettres et chiffres, sans l'identifiant. Le mot de passe provisoire d'une fiche d'accès ne sert qu'à la première connexion."]
+    ['RG-19', "Mot de passe : dix caractères au moins, lettres et chiffres, sans l'identifiant. Le mot de passe provisoire d'une fiche d'accès ne sert qu'à la première connexion."],
+    ['RG-20', "Sans accord explicite, l'application ne mémorise ni la dernière préfecture ni la dernière situation consultées ; un refus efface ce qui avait été mémorisé."]
   ], [.10, .90], 'Règles de gestion'),
 
   H1('5. Exigences non fonctionnelles'),
@@ -200,7 +218,9 @@ const body = [
     "Session verrouillée après 30 minutes sans activité ; connexion bloquée après cinq échecs ; mot de passe redemandé avant les actions irréversibles.",
     "Aucun nom à l'écran pendant la saisie ; le décodeur ne révèle le nom qu'après levée ou à un compte habilité de la préfecture.",
     "Journal d'audit horodaté, au nom de l'auteur de chaque action sensible, connexions et déconnexions comprises.",
-    "Échanges chiffrés (HTTPS) ; site exclu des moteurs de recherche ([[robots.txt]]) ; aucune donnée d'élève dans le dépôt public."
+    "HTTPS imposé ; aucune donnée d'élève dans le dépôt public ; seules la page d'accès et les deux pages d'information sont indexables.",
+    "Politique de sécurité du contenu : scripts du seul site, aucun script en ligne, connexions limitées à Firebase. Sur Render, en-têtes HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy et Permissions-Policy.",
+    "Contrôle automatique des secrets à chaque construction : la publication s'arrête si une clé privée ou un jeton apparaît dans les fichiers produits."
   ]),
   note("En base locale, le verrouillage protège l'interface. Les données restent dans le navigateur du poste : une personne qui dispose de la session Windows et des outils de développement du navigateur pourrait les lire. Pour travailler à plusieurs postes, et pour que le serveur lui-même refuse les accès, la base en ligne Firebase reste la configuration de référence.", 'warn'),
   H2('5.2 Performance et disponibilité'),
@@ -247,6 +267,7 @@ const body = [
     ['Tableurs', 'SheetJS 0.18.5', 'Imports et exports Excel, CSV, ODS'],
     ['Base en ligne', 'Firebase 10.12.2 : Authentication et Cloud Firestore', 'Comptes, données partagées, temps réel, cache hors connexion'],
     ['Base locale', 'IndexedDB du navigateur', 'Version hors ligne, démonstration, poste non connecté'],
+    ['Publication', 'Pages HTML autonomes, sitemap.xml, robots.txt, Open Graph, CSP', "Confidentialité, conditions, référencement, aperçu social, sécurité du navigateur"],
     ['Sécurité', 'Web Crypto (PBKDF2-SHA-256), Firebase Authentication, règles Firestore', "Empreintes des mots de passe, comptes, cloisonnement des préfectures"],
     ['Hébergement', 'GitHub Pages (branche gh-pages du dépôt ai721-exam-management) ; variante Render', 'Site HTTPS public, sans serveur applicatif'],
     ['Polices', 'Public Sans, Bricolage Grotesque, JetBrains Mono (fichiers embarqués)', 'Affichage identique sans appel à un service externe']
@@ -262,6 +283,8 @@ const body = [
     ['[[src/js/46-cloud.js]]', 'Base en ligne Firebase, requêtes limitées à la préfecture du compte'],
     ['[[src/js/47-acces.js]]', "Page d'accès, comptes, sessions, droits, fiches d'accès et code de secours"],
     ['[[src/js/48-synthese.js]]', 'Synthèse des notes par classe : calcul, écran, PDF, Excel'],
+    ['[[src/js/49-legal.js]]', "Bandeau de consentement, pages d'information, titres des écrans"],
+    ['[[src/legal/]]', 'Textes de la politique de confidentialité et des conditions générales'],
     ['[[src/js/90-boot.js]]', 'Démarrage, choix du stockage, synchronisation, service worker'],
     ['[[src/web/firestore.rules]]', 'Règles de sécurité par rôle et par niveau'],
     ['[[src/web/sw.js]], [[config.js]]', 'Service worker ; configuration Firebase du site'],
@@ -272,7 +295,7 @@ const body = [
   H1('8. Dictionnaire de données'),
   table(['Champ', 'Type', 'Description'], [
     ['etab, sigle, tutelle, ville', 'texte', 'Identité de l\'établissement'], ['annee', 'texte', 'Année scolaire (2026-2027)'],
-    ['coordo, coordoTitre, prefets', 'texte, objet', 'Coordonnateur du second cycle et sa fonction ; préfet adjoint de chaque niveau'], ['enteteFR, enteteEN', 'texte', 'En-tête officiel bilingue (une ligne par niveau)'],
+    ['coordo, coordoTitre, prefets', 'texte, objet', 'Coordonnateur du second cycle et sa fonction (Principal et Préfet du second cycle) ; préfet adjoint de chaque niveau'], ['schema', 'nombre', 'Version des paramètres (22 depuis la version 2.2)'], ['enteteFR, enteteEN', 'texte', 'En-tête officiel bilingue (une ligne par niveau)'],
     ['logo, pdfStyle, departement', 'image, texte', 'Logo ; modèle d\'en-tête PDF ; service affiché'],
     ['sitCourante, seuilReussite, seuilProbleme, delaiSaisie, tailleLot, ecartDouble', 'nombres', "Règles d'évaluation ; seuilProbleme : taux sous lequel une matière est à problème (50)"]
   ], [W(.36), W(.14), W(.50)], { firstBold: true, caption: 'Document cfg/settings' }),
@@ -334,9 +357,12 @@ const body = [
   H3('Mettre à jour l\'application'),
   P('Le code source vit sur la branche [[main]] du dépôt ANDJE30/ai721-exam-management. Le script [[src/build.py]] reconstruit le site dans [[dist/web]] ; ce dossier remplace le contenu de la branche gh-pages et du dossier [[site]] lu par Render. Les postes reçoivent la nouvelle version à l\'ouverture suivante.'),
   P("La version 2.1 a été publiée ainsi le 27 novembre 2026, à la même adresse. Les données déjà saisies dans un navigateur restent en place : la base locale garde son nom ([[astraluz-reel]]) et la structure de ses documents. À la première connexion du super administrateur, le nom du coordonnateur enregistré dans les paramètres passe à ABBÉ NKODO MANGA."),
+  P("La version 2.2 a suivi le même chemin, toujours sans toucher aux données. À la première ouverture, la fonction enregistrée devient « Principal et Préfet du second cycle » ; elle apparaît ensuite en tête des PDF et dans les visas."),
+  H3('Référencement et HTTPS'),
+  P("Dans Settings › Pages, la case « Enforce HTTPS » reste cochée : GitHub renvoie alors toute adresse en http vers sa version chiffrée, avant même que le site ne le fasse. Les moteurs de recherche ne lisent un fichier robots.txt qu'à la racine d'un domaine : à l'adresse andje30.github.io/ai721-exam-management/, le sitemap se déclare donc dans Google Search Console. Sur Render, le site est à la racine et son robots.txt s'applique tel quel."),
 
   H1('11. Recette et assurance qualité'),
-  P("Les essais R-01 à R-18 ont été joués le 2 novembre 2026 sur la version 2.0 ; ceux dont l'écran a changé (R-08, R-11 à R-16) ont été rejoués le 27 novembre 2026. Les essais R-22 à R-39 datent du même jour : en base locale dans le navigateur Chromium, et sur les émulateurs officiels de Firebase avec les règles du chapitre 5."),
+  P("Les essais R-01 à R-18 ont été joués le 2 novembre 2026 sur la version 2.0 ; ceux dont l'écran a changé (R-08, R-11 à R-16) ont été rejoués le 27 novembre 2026. Les essais R-22 à R-39 datent du même jour : en base locale dans le navigateur Chromium, et sur les émulateurs officiels de Firebase avec les règles du chapitre 5. Ils ont été rejoués sur la version 2.2, conformes, avant les essais R-40 à R-51 propres à cette version."),
   table(['Réf.', 'Essai', 'Résultat attendu', 'Résultat'], [
     ['R-01', 'Import Excel de deux classes, une ligne à classe inconnue', 'Élèves bien répartis, ligne fautive écartée', 'Conforme'],
     ['R-02', 'Deux épreuves qui se chevauchent pour une classe', 'Création refusée, message explicite', 'Conforme'],
@@ -361,7 +387,7 @@ const body = [
     ['R-21', 'Douchette USB réelle', 'Lecture et validation par Entrée', 'À faire au collège'],
     ['R-22', 'Ouverture du site sans compte', "Connexion et démonstration seules ; une adresse de vue tapée à la main n'ouvre rien", 'Conforme'],
     ['R-23', 'Super administrateur, mot de passe provisoire', 'Changement imposé ; mot de passe court refusé ; code de secours affiché', 'Conforme'],
-    ['R-24', "Restauration d'une sauvegarde portant l'ancien coordonnateur", 'ABBÉ NKODO MANGA, coordonnateur du second cycle', 'Conforme'],
+    ['R-24', "Restauration d'une sauvegarde portant l'ancien coordonnateur", 'ABBÉ NKODO MANGA, Principal et Préfet du second cycle', 'Conforme'],
     ['R-25', 'Comptes manquants des trois préfets adjoints', 'Trois comptes, trois fiches dans un seul PDF', 'Conforme (3 pages)'],
     ['R-26', 'Connexion du préfet adjoint de Seconde', 'Seconde seule ; Paramètres, Journal et Comptes absents du menu', 'Conforme'],
     ['R-27', 'Même compte : adresse #parametres, puis niveau Première forcé', 'Retour au tableau de bord, niveau Seconde maintenu', 'Conforme'],
@@ -376,7 +402,19 @@ const body = [
     ['R-36', 'Synthèse Excel', 'Un classeur de cinq feuilles', 'Conforme'],
     ['R-37', 'Synthèse PDF des trois préfectures avec classement des élèves', 'Un seul fichier', 'Conforme (86 pages)'],
     ['R-38', "Page d'accès et synthèse sur téléphone", 'Aucun défilement horizontal', 'Conforme (iPhone 13)'],
-    ['R-39', "Démonstration ouverte depuis la page d'accès", 'Données fictives, base réelle intacte', 'Conforme']
+    ['R-39', "Démonstration ouverte depuis la page d'accès", 'Données fictives, base réelle intacte', 'Conforme'],
+    ['R-40', "Métadonnées de la page d'accès", 'Titre, description, URL canonique, 11 balises Open Graph, 4 balises Twitter', 'Conforme'],
+    ['R-41', 'Première visite, refus du stockage facultatif', 'Préfecture et situation non mémorisées', 'Conforme'],
+    ['R-42', 'Accord donné ensuite par « Cookies et stockage »', 'Situation mémorisée', 'Conforme'],
+    ['R-43', "Liens vers la confidentialité et les conditions", "Page autonome sur le site ; fenêtre dans la version hors ligne", 'Conforme'],
+    ['R-44', "Codes-barres, listes PDF, synthèse PDF et Excel sous la politique de sécurité du contenu", 'Aucune violation signalée', 'Conforme (0 violation)'],
+    ['R-45', 'Comptes, droits et levée sur base Firebase (émulateur) sous la même politique', 'Fonctionnement inchangé', 'Conforme'],
+    ['R-46', 'robots.txt, sitemap.xml, og-image.jpg, favicon.ico', 'Servis avec le bon type de contenu', 'Conforme'],
+    ['R-47', 'Contrôle des secrets à la construction', 'Aucun secret dans les 41 fichiers publiés', 'Conforme'],
+    ['R-48', 'Texte alternatif des codes-barres et des graphiques', "Description lisible par un lecteur d'écran", 'Conforme'],
+    ['R-49', "Bandeau et pages d'information sur téléphone", 'Aucun défilement horizontal ; liens du bas accessibles', 'Conforme (iPhone 13)'],
+    ['R-50', "Sauvegarde portant l'ancienne fonction du coordonnateur", 'Principal et Préfet du second cycle', 'Conforme'],
+    ['R-51', 'HTTPS et aperçu du lien sur le site publié', 'Redirection HTTPS, carte d’aperçu affichée', 'À vérifier sur le site publié']
   ], [W(.08), W(.36), W(.32), W(.24)], { firstBold: true, size: 18, caption: 'Cahier de recette' }),
 
   H1('12. Planning, livrables et maintenance'),
@@ -390,7 +428,7 @@ const body = [
   ], [W(.20), W(.22), W(.58)], { firstBold: true, caption: 'Planning de mise en œuvre' }),
   P('Livrables : le présent cahier des charges et le manuel d\'utilisation (Word et PDF) ; le site publié ; la version claude.ai ; le fichier hors ligne ; le code source avec son script de construction et ses diagrammes. La maintenance se limite aux mises à jour de l\'application et à la surveillance des quotas Firebase, visibles dans la console du projet.'),
   H2('Validation'),
-  signatureBlock(['Le Coordonnateur du second cycle', 'Les Préfets adjoints', 'Le Chef d\'établissement']),
+  signatureBlock(['Le Principal et Préfet du second cycle', 'Les Préfets adjoints', 'Le Chef d\'établissement']),
 
   H1('13. Évolutions et extensions prévues'),
   UL(['Bulletins individuels à partir des moyennes de la synthèse, ou export vers le logiciel de bulletins.', 'Double authentification des comptes de la base en ligne.', 'Lecture des codes-barres par la caméra d\'un téléphone.', 'Envoi des résultats aux parents par SMS ou WhatsApp après levée d\'anonymat.', 'Statistiques pluriannuelles par enseignant et par matière.', 'Nom de domaine propre au collège.']),
@@ -406,7 +444,9 @@ const body = [
     ['Super administrateur', 'Compte de la coordination du second cycle : crée les comptes, voit les trois préfectures'], ['Préfet adjoint', 'Responsable d\'une préfecture ; son compte ne voit que ce niveau'],
     ['Fiche d\'accès', 'PDF remis en main propre : adresse, identifiant, mot de passe provisoire'], ['Code de secours', 'Seize caractères qui permettent au super administrateur de redéfinir son mot de passe'],
     ['Taux de réussite', 'Part des élèves dont la moyenne atteint 10/20'], ['Matière à problème', 'Matière dont le taux de réussite dans une classe est inférieur à 50 %'],
-    ['PBKDF2', 'Calcul normalisé d\'empreinte de mot de passe, lent à dessein pour freiner les essais']
+    ['PBKDF2', 'Calcul normalisé d\'empreinte de mot de passe, lent à dessein pour freiner les essais'],
+    ['CSP', 'Politique de sécurité du contenu : liste des sources que le navigateur accepte de charger'], ['HSTS', 'En-tête qui impose au navigateur de revenir toujours en HTTPS'],
+    ['Open Graph', 'Balises qui donnent titre, description et image à l\'aperçu d\'un lien partagé'], ['Sitemap', 'Fichier XML qui liste les pages publiques à l\'intention des moteurs de recherche']
   ], [W(.26), W(.74)], { firstBold: true, caption: 'Glossaire' }),
 
   H1('Annexe A. Rang des classes dans le code'),

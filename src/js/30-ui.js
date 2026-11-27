@@ -90,6 +90,7 @@ function bcSvg(code, opt = {}) {
   try {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     window.JsBarcode(svg, code, { format: 'CODE128C', width: opt.w || 1.6, height: opt.h || 46, displayValue: opt.text !== false, text: fmtCode(code), font: 'monospace', fontSize: opt.fs || 13, margin: opt.m ?? 8, background: '#ffffff', lineColor: '#000000' });
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Code-barres ' + fmtCode(code));
     return svg.outerHTML;
   } catch (e) { return `<span class="mono">${fmtCode(code)}</span>`; }
 }
@@ -100,7 +101,8 @@ function barChartSvg(data, { max = null, ref = null, h = 180, fmt = v => fmtNote
   const n = data.length; const W = Math.max(320, n * 54 + 40); const top = 18, bottom = 26, left = 32; const ch = h - top - bottom;
   const M = max || Math.max(1, ...data.map(d => d.v || 0));
   const step = (W - left - 8) / n; const bw = Math.min(30, step * 0.62);
-  let s = `<svg viewBox="0 0 ${W} ${h}" role="img" style="width:100%;min-width:${Math.min(W, n * 42 + 40)}px;height:auto;max-height:${h + 40}px" preserveAspectRatio="xMinYMin meet">`;
+  const label = 'Graphique en barres : ' + data.map(d => `${d.l} ${d.v === null || d.v === undefined ? 'sans donnée' : fmt(d.v) + unit}`).join(', ');
+  let s = `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}" style="width:100%;min-width:${Math.min(W, n * 42 + 40)}px;height:auto;max-height:${h + 40}px" preserveAspectRatio="xMinYMin meet">`;
   for (let k = 0; k <= 4; k++) { const y = top + ch - ch * k / 4; s += `<line class="grid-l" x1="${left}" x2="${W - 4}" y1="${y}" y2="${y}"/><text x="${left - 6}" y="${y + 3.5}" text-anchor="end">${String(Math.round(M * k / 4 * 10) / 10).replace('.', ',')}</text>`; }
   data.forEach((d, i) => { const v = d.v || 0; const bh = Math.max(0, ch * v / M); const x = left + i * step + (step - bw) / 2; const y = top + ch - bh;
     const r = Math.min(4, bw / 2, bh);

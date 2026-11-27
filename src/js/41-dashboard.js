@@ -41,7 +41,7 @@ function coordCards() {
   return `<div class="grid g3">${LEVELS.map(l => { const evs = evalsOf(l.id).filter(e => e.sit === curSit()); let t = 0, d = 0; evs.forEach(e => { const p = progressOf(e); t += p.total; d += p.done; }); const pct = t ? Math.round(d * 100 / t) : 0;
     return `<div class="panel"><header><h3>${l.pref}</h3><button class="btn sm" data-lvjump="${l.id}">Ouvrir</button></header><div class="stack small"><div class="row between"><span>Épreuves de la situation ${curSit()}</span><b>${evs.length}</b></div><div class="row between"><span>Codes générés</span><b>${evs.filter(e => e.placement).length}</b></div><div class="row between"><span>Copies notées</span><b>${d} / ${t}</b></div>${progressBar(pct, pct === 100 ? 'ok' : '')}<div class="row between"><span>Anonymats levés</span><b>${evs.filter(e => e.anon?.lifted).length}</b></div></div></div>`; }).join('')}</div>`;
 }
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-lvjump]'); if (b) { S.ui.level = b.dataset.lvjump; lsSet('level', S.ui.level); render(); } });
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-lvjump]'); if (b) { S.ui.level = b.dataset.lvjump; prefSet('level', S.ui.level); render(); } });
 function matrixHTML(lv, T, Sit) {
   const cls = classesOf(lv); if (!cls.length) return `<p class="muted">Aucune classe en ${levelById(lv).nom}.</p>`;
   const subs = S.subjects.filter(s => cls.some(c => c.subjects.some(x => x.m === s.code)));

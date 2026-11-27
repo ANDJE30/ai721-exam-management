@@ -127,7 +127,7 @@ function addSynthese(doc, data, o = {}) {
     const nl = doc.splitTextToSize(pt(note), pw(doc) - 24); if (y2 + nl.length * 3.4 > ph(doc) - 50) { doc.addPage(); runningHeader(doc, `Synthèse ${L.nom}`); y2 = 22; } doc.text(nl, 12, y2); y2 += nl.length * 3.4 + 4; doc.setTextColor(...C_INK);
     const chartCls = d.classes.filter(x => x.mg.n);
     if (chartCls.length && y2 < ph(doc) - 95) y2 = pdfBarChart(doc, 12, y2 + 2, pw(doc) - 24, 46, chartCls.map(x => ({ l: x.cls.nom, v: r2(x.mg.rate) })), 'Taux de réussite des classes (%)', 100, d.pb) + 4;
-    signatures(doc, y2 + 4, ['Le Préfet adjoint', 'Le Coordonnateur du second cycle']);
+    signatures(doc, y2 + 4, ['Le Préfet adjoint', coordSig()]);
 
     /* Matrice paysage */
     newSection(doc, 'l');
@@ -173,7 +173,7 @@ function addSynthese(doc, data, o = {}) {
           didParseCell: c => { if (c.section === 'body' && c.column.index === 4 && x.ranked[c.row.index]?.mg < d.seuil) c.cell.styles.textColor = RED; } }, `Classement ${x.cls.nom}`);
         yc = doc.lastAutoTable.finalY + 4;
       }
-      signatures(doc, yc + 4, ['Le Professeur principal', 'Le Préfet adjoint', 'Le Coordonnateur']);
+      signatures(doc, yc + 4, ['Le Professeur principal', 'Le Préfet adjoint', coordSig()]);
     }
   }
 }

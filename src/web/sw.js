@@ -8,7 +8,8 @@ self.addEventListener('fetch', ev => {
   const req = ev.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Firebase et autres domaines : réseau direct
   if (req.mode === 'navigate') {
-    ev.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./', cp)); return r; }).catch(() => caches.match('./').then(r => r || caches.match('index.html'))));
+    const page = /\.html$/.test(url.pathname) && !/index\.html$/.test(url.pathname);
+    ev.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(page ? req : './', cp)); return r; }).catch(() => caches.match(page ? req : './').then(r => r || caches.match('index.html'))));
     return;
   }
   ev.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })));

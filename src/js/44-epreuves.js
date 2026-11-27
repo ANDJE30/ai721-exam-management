@@ -9,7 +9,7 @@ function scopeEvals(filterFn) { const lv = levelsInScope(); return sortEvals(Obj
 /* ---------- Préparation et codes-barres ---------- */
 V.epreuves = el => {
   const sit = curSit(); const list = scopeEvals(e => e.sit === sit);
-  if (!list.length) { el.innerHTML = pageHead('Préparation et codes-barres') + `<div class="panel empty"><h3>Aucune épreuve pour la situation ${sit}</h3><p>Planifiez d’abord les évaluations.</p><button class="btn primary" onclick="go('planning')">${ic('cal')}Aller au planning</button></div>`; return; }
+  if (!list.length) { el.innerHTML = pageHead('Préparation et codes-barres') + `<div class="panel empty"><h3>Aucune épreuve pour la situation ${sit}</h3><p>Planifiez d’abord les évaluations.</p><button class="btn primary" data-go="planning">${ic('cal')}Aller au planning</button></div>`; return; }
   let e = S.evals[S.ui.sel.eval]; if (!e || !list.includes(e)) e = list.find(x => !x.placement) || list[0]; S.ui.sel.eval = e.id;
   const cand = candidatesOf(e); const busyRooms = new Set(Object.values(S.evals).filter(o => o.id !== e.id && o.placement && overlap(o, e)).flatMap(o => o.placement.rooms.map(r => r.id)));
   const chosen = new Set(e.placement ? e.placement.rooms.map(r => r.id) : S.rooms.filter(r => !busyRooms.has(r.id)).map(r => r.id));
@@ -23,7 +23,7 @@ V.epreuves = el => {
         <div class="fgrid" style="margin-top:10px"><label class="f">Mode de placement<select class="in" id="pm" ${locked ? 'disabled' : ''}>${optList(Object.entries(PLACE_MODES), e.placement?.mode || 'brassage')}</select></label><label class="check" style="align-self:end"><input type="checkbox" id="peq" ${locked ? 'disabled' : ''}> Équilibrer les salles</label></div>
         <p class="small" id="capinfo"></p>
         <div class="row"><button class="btn primary" data-act="place" ${locked ? 'disabled' : ''}>${ic('shuffle')}${e.placement ? 'Regénérer' : 'Générer'} la répartition et les codes</button></div>
-        ${locked ? '<p class="small muted">Des notes sont enregistrées : la répartition est figée pour préserver la correspondance des codes.</p>' : ''}` : `<div class="empty small">Aucune salle enregistrée.<button class="btn" onclick="go('salles')">${ic('door')}Créer les salles</button></div>`}
+        ${locked ? '<p class="small muted">Des notes sont enregistrées : la répartition est figée pour préserver la correspondance des codes.</p>' : ''}` : `<div class="empty small">Aucune salle enregistrée.<button class="btn" data-go="salles">${ic('door')}Créer les salles</button></div>`}
       </div>
       <div class="panel"><header><h3>2. Salles et surveillants</h3>${e.placement ? `<button class="btn sm" data-act="surv">${ic('users')}Désigner automatiquement</button>` : ''}</header>
         ${e.placement ? `<div class="tw"><table class="t"><thead><tr><th>Salle</th><th>Tables</th><th class="r">Élèves</th><th>Surveillants</th></tr></thead><tbody>${e.placement.rooms.map((r, i) => `<tr><td><b>${esc(r.nom)}</b></td><td class="mono small">${pad(r.from, 3)}–${pad(r.to, 3)}</td><td class="r num">${r.to - r.from + 1}</td><td><div class="row" style="flex-wrap:nowrap">${[0, 1].map(k => `<select class="in sv" data-r="${i}" data-k="${k}" style="min-width:130px">${teacherOpts(r.surv?.[k])}</select>`).join('')}</div></td></tr>`).join('')}</tbody></table></div><p class="tiny muted">La désignation automatique écarte les enseignants de la matière évaluée et ceux qui surveillent déjà sur le même créneau.</p>` : '<div class="empty small">Générez d’abord la répartition.</div>'}

@@ -156,7 +156,7 @@ function gateHero(sub) {
     <div class="ttl"><div class="eyebrow">Secrétariat des évaluations · second cycle · année scolaire ${esc(st.annee)}</div><h1>AI721 <em>ASTRA LUZ</em> 2.0</h1><p>${sub}</p></div>
   </div></section>`;
 }
-const gateFoot = () => `<p class="gate-foot tiny muted">${APP.name} · version ${APP.version} · ${esc(S.settings.sigle)} · coordination du second cycle : ${esc(S.settings.coordo)}</p>`;
+const gateFoot = () => `<p class="gate-foot tiny muted">${legalLinks()}<br>${esc(S.settings.coordo)}, ${esc(S.settings.coordoTitre)} · ${APP.name} v${APP.version} · ${esc(S.settings.sigle)}<br>${brandLine()}</p>`;
 function renderGate(msg) {
   const cloud = S.mode === 'cloud';
   $('#app').innerHTML = `<div class="home gate">${gateHero('Les interfaces des préfectures sont réservées aux comptes attribués par le super administrateur. La démonstration reste ouverte à tous, avec des données fictives.')}
@@ -178,7 +178,7 @@ function renderGate(msg) {
         <div class="gate-locks">${LEVELS.map(l => `<button type="button" class="gate-lock" data-lk="${l.id}">${ic('lock')}<span><b>${l.pref}</b><small>${esc(classesOfDefault(l.id))}</small></span></button>`).join('')}<button type="button" class="gate-lock" data-lk="all">${ic('lock')}<span><b>Coordination du second cycle</b><small>Super administrateur</small></span></button></div>
       </div>
     </div>${gateFoot()}</div>`;
-  drawSky();
+  drawSky(); setTitle();
   const err = m => { $('#lg-err').textContent = m || ''; };
   $('#lg-eye').onclick = () => { const i = $('#lg-pw'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $$('[data-lk]').forEach(b => b.onclick = () => { err(b.dataset.lk === 'all' ? 'Connectez-vous avec le compte du super administrateur.' : `Connectez-vous avec le compte du préfet adjoint de ${levelById(b.dataset.lk).nom}.`); $('#lg-id').focus(); });
@@ -260,7 +260,7 @@ async function openRealData() {
   if (!isAdmin()) { if (!lv.includes(S.ui.level)) S.ui.level = lv[0]; }
   else if (S.ui.level && S.ui.level !== 'all' && !levelById(S.ui.level)) S.ui.level = null;
   if (!S.ui.sit) S.ui.sit = S.settings.sitCourante || 1;
-  if (isAdmin() && S.migrated && canWrite()) { await saveSettings(); audit('Mise à jour 2.1', `Coordonnateur du second cycle : ${S.settings.coordo}`); S.migrated = false; }
+  if (isAdmin() && S.migrated && canWrite()) { await saveSettings(); audit('Mise à jour 2.2', `${S.settings.coordoTitre} : ${S.settings.coordo}`); S.migrated = false; }
   if (S.mode !== 'cloud') { await accLoad(); const st = AUTH.accounts.find(x => x.id === a.id); if (st) { st.lastLogin = Date.now(); accSave().catch(() => { }); } }
   audit('Connexion', `${a.name || a.login} (${ROLES[a.role] || a.role})`);
   const h = (location.hash || '').replace('#', '');

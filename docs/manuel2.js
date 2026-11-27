@@ -1,4 +1,4 @@
-// Manuel d'utilisation AI721_ASTRA_LUZ_2.0, version 2.1, gabarit AI721
+// Manuel d'utilisation AI721_ASTRA_LUZ_2.0, version 2.2, gabarit AI721
 const L = require('./lib2');
 const { P, H1, H2, H3, UL, OL, table, note, fig, cover, tocBlock, build, CONTENT } = L;
 const W = n => Math.round(CONTENT * n);
@@ -9,14 +9,14 @@ const C = f => 'captures2/' + f + '.jpg';
 
 const body = [
   cover({
-    icon: __dirname + '/icone-astra-luz.png', label: 'MANUEL D\'UTILISATION', title: 'AI721_ASTRA_LUZ_2.0',
+    icon: __dirname + '/icone-astra-luz.png', label: 'MANUEL D\'UTILISATION', title: 'AI721_ASTRA_LUZ_2.0', motto: ['Une application de AI721 : ', 'Per ardua, ad astra.'],
     subtitle: 'Guide pas à pas pour le super administrateur, les préfets adjoints et le secrétariat des évaluations du second cycle, sur ordinateur, tablette et téléphone',
     meta: [
       ['Application', "AI721_ASTRA_LUZ_2.0 : planning des épreuves, codes-barres d'anonymat, saisie à la douchette, levée d'anonymat, synthèse des notes par classe, éditions PDF et Excel"],
-      ['Version', '2.1'],
+      ['Version', '2.2'],
       ['Date', '27/11/2026'],
       ['Public', 'Super administrateur, préfets adjoints de Seconde, de Première et de Terminale, secrétariat des évaluations, lecteurs (enseignants, direction)'],
-      ['Coordination', 'ABBÉ NKODO MANGA, coordonnateur du second cycle'],
+      ['Coordination', 'ABBÉ NKODO MANGA, Principal et Préfet du second cycle'],
       ['Établissement', 'Collège François-Xavier Vogt, Yaoundé'],
       ['Éditeur', 'AI721 TECH STUFF'],
       ['Accès', `${SITE} (site web) ; variante ${RENDER} ; ${ART} (version claude.ai) ; fichier AI721_ASTRA_LUZ_2.0_hors_ligne.html`],
@@ -84,11 +84,17 @@ const body = [
   P("Après 30 minutes sans activité, la session se verrouille et la page d'accès revient. Cinq mots de passe faux bloquent la connexion une minute, puis plus longtemps à chaque nouvel échec, jusqu'à quinze minutes. Sur un poste partagé, déconnectez-vous en partant."),
   H2('3.6 La démonstration, sans compte'),
   P("« Explorer avec des données fictives » ouvre l'application complète, avec tous les droits, sur 29 classes et environ 1 500 élèves inventés. Une bande hachurée rappelle le mode. Rien n'y touche la base réelle, et « Quitter la démonstration » ramène à la page d'accès. C'est le terrain d'entraînement des nouveaux agents."),
+  H2('3.7 Cookies et pages d\'information'),
+  P("À la première visite, un bandeau rappelle que l'application ne dépose aucun cookie et n'utilise ni publicité ni mesure d'audience. Le stockage nécessaire (session, base locale, sécurité) fonctionne toujours. « Accepter » autorise en plus la mémorisation de la dernière préfecture et de la dernière situation ; « Refuser le facultatif » l'interdit et efface ce qui avait été retenu."),
+  fig(C('59-bandeau-cookies'), 'Bandeau d\'information à la première visite'),
+  P("Le choix se modifie à tout moment par le lien « Cookies et stockage », en bas du menu et de la page d'accès. Les liens voisins ouvrent la politique de confidentialité et les conditions générales d'utilisation : dans un nouvel onglet sur le site, dans une fenêtre sur la version claude.ai et le fichier hors ligne."),
+  fig(C('61-cookies-dialogue'), 'Réglage du stockage facultatif', 600, 420),
+  fig(C('60-confidentialite'), 'Politique de confidentialité'),
 
   H1('4. Mise en ligne et premiers réglages'),
   P("Ce chapitre s'adresse au super administrateur. Il se fait une seule fois, en début d'année."),
   H2('4.1 Activer GitHub Pages'),
-  OL(['Sur github.com, connecté au compte ANDJE30, ouvrez le dépôt ai721-exam-management puis Settings › Pages.', 'Sous « Build and deployment », Source : Deploy from a branch.', 'Branche gh-pages, dossier / (root), puis Save.', `Après une à deux minutes, l\'adresse ${SITE} est active.`]),
+  OL(['Sur github.com, connecté au compte ANDJE30, ouvrez le dépôt ai721-exam-management puis Settings › Pages.', 'Sous « Build and deployment », Source : Deploy from a branch.', 'Branche gh-pages, dossier / (root), puis Save.', 'Plus bas sur la même page, laissez cochée la case « Enforce HTTPS ».', `Après une à deux minutes, l\'adresse ${SITE} est active.`]),
   P(`Variante : sur dashboard.render.com, New › Blueprint puis le dépôt ai721-exam-management ; le site statique est publié à l\'adresse ${RENDER} (Render ajoute un suffixe si ce nom est pris).`),
   H2('4.2 Créer la base Firebase'),
   P("Cette étape devient nécessaire dès que plusieurs postes travaillent sur les mêmes données. Sans elle, le site fonctionne en base locale : données et comptes restent dans le navigateur du poste."),
@@ -115,7 +121,7 @@ const body = [
   fig(C('53-confirmer-identite'), 'Mot de passe redemandé avant une restauration', 600, 420),
   H2('4.5 Paramètres de l\'établissement'),
   OL([
-    "Vérifiez le nom de l'établissement, la tutelle, l'année scolaire, le coordonnateur du second cycle (ABBÉ NKODO MANGA) et le nom des trois préfets adjoints.",
+    "Vérifiez le nom de l'établissement, la tutelle, l'année scolaire, le coordonnateur du second cycle (ABBÉ NKODO MANGA) et sa fonction (Principal et Préfet du second cycle), puis le nom des trois préfets adjoints. La fonction apparaît en tête des PDF et dans les visas.",
     'Le logo du Collège François-Xavier Vogt est déjà en place ; un autre logo se charge avec « Charger le logo ».',
     'Choisissez le modèle d\'en-tête des PDF : établissement (tableau encadré avec logo, par défaut) ou officiel bilingue.',
     "Réglez le seuil de réussite (10), le seuil des matières à problème (50 %), le délai de saisie (7 jours), les copies par bordereau (25) et l'écart de double correction (3 points)."
@@ -132,7 +138,10 @@ const body = [
   P("Les cartes indiquent ensuite l'état de chaque compte : fiche remise et première connexion attendue, puis compte actif avec sa dernière connexion. « Nouveau mot de passe et fiche » remplace un mot de passe oublié. « Gérer » change le titulaire, la préfecture ou l'habilitation à la levée, et désactive le compte d'un agent qui quitte le service. « Autre compte » crée un compte du secrétariat ou de lecture seule."),
   fig(C('47-comptes-et-acces'), 'Comptes des trois préfets adjoints'),
   fig(C('47b-gerer-compte'), 'Habiliter un préfet adjoint à lever l\'anonymat'),
-  H2('4.7 Ce que voit un préfet adjoint'),
+  H2('4.7 Partager le lien'),
+  P("Collé dans WhatsApp, un courriel ou un réseau social, le lien du site affiche une carte d'aperçu : titre, description et image aux couleurs de l'application. Pour que les moteurs de recherche trouvent la page d'accès, déclarez une fois le fichier sitemap.xml dans Google Search Console ; à l'adresse andje30.github.io/ai721-exam-management/, le fichier robots.txt ne compte pas, car il n'est pas à la racine du domaine."),
+  fig(C('62-og-image'), 'Image d\'aperçu du lien (1200 × 630 pixels)', 520, 300),
+  H2('4.8 Ce que voit un préfet adjoint'),
   P("Un préfet adjoint arrive directement sur le tableau de bord de sa préfecture. À la place des boutons 2nde, 1re, Tle et Coord., une pastille rappelle son niveau ; le menu ne contient ni Journal, ni Comptes, ni Paramètres. La recherche, le décodeur et les éditions se limitent à ses classes, et toute écriture dans une autre préfecture est refusée."),
   fig(C('48-prefet-tableau'), 'Tableau de bord d\'un préfet adjoint'),
 
@@ -293,6 +302,7 @@ const body = [
 
   H1('21. Dépannage'),
   table(['Situation', 'Cause probable', 'Que faire'], [
+    ['Le bandeau « Cookies et stockage » revient à chaque visite', 'Navigation privée ou données du site effacées', 'Refaire le choix ; il reste mémorisé tant que les données du site sont conservées'],
     ['« Identifiant ou mot de passe incorrect »', 'Erreur de frappe, majuscules, tirets de la fiche', 'Ressaisir ; à défaut, demander une nouvelle fiche au super administrateur'],
     ['« Trop d\'essais. Patientez… »', 'Cinq mots de passe faux', 'Attendre la durée indiquée'],
     ['La page d\'accès revient d\'elle-même', 'Session verrouillée après 30 minutes sans activité', 'Se reconnecter'],

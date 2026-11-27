@@ -34,6 +34,7 @@ function route() {
 function render() {
   if (starAnim) { cancelAnimationFrame(starAnim); starAnim = null; }
   const app = $('#app');
+  setTitle();
   if (S.ui.view === 'accueil') { app.innerHTML = renderHome(); bindHome(); return; }
   if (!$('.shell', app)) { app.innerHTML = renderShellHTML(); }
   renderSide(); renderTop();
@@ -84,10 +85,10 @@ function renderHome() {
         ${init}
         <div class="row">${S.mode === 'demo' ? `<button class="btn" data-act="leave-demo">${ic('x')}Quitter la démonstration</button>` : `<button class="btn" data-act="demo">${ic('star')}Explorer avec des données fictives</button><button class="btn ghost" data-act="logout">${ic('lock')}Se déconnecter</button>`}</div>
       </div></div>
-    </div></div>`;
+    </div><p class="gate-foot tiny muted">${legalLinks()}<br>${esc(st.coordo)}, ${esc(st.coordoTitre)} · ${APP.name} v${APP.version} · ${brandLine()}</p></div>`;
 }
 function bindHome() {
-  $$('.pref').forEach(b => b.onclick = () => { S.ui.level = b.dataset.level; lsSet('level', S.ui.level); go('tableau'); if (location.hash === '#tableau') route(); });
+  $$('.pref').forEach(b => b.onclick = () => { S.ui.level = b.dataset.level; prefSet('level', S.ui.level); go('tableau'); if (location.hash === '#tableau') route(); });
   $$('[data-act]').forEach(b => b.onclick = async () => {
     const a = b.dataset.act;
     if (a === 'logout') return logout();
@@ -129,7 +130,7 @@ function renderSide() {
   const cnt = { saisie: evs.filter(e => ['composee', 'saisie'].includes(e.status)).length, resultats: evs.filter(e => ['composee', 'saisie'].includes(e.status) && progressOf(e).missing === 0 && !e.anon?.lifted).length, epreuves: evs.filter(e => e.status === 'planifiee' && e.date >= todayISO()).length };
   side.innerHTML = `<div class="brand" data-home title="Retour à l’accueil">${logoHTML()}<div><b>ASTRA LUZ 2.0</b><span>${esc(scopeLabel())}</span></div></div>
     <nav aria-label="Navigation principale">${NAV.filter(g => g.items.some(([id]) => viewAllowed(id))).map(g => `<div class="grp">${g.grp}</div>${g.items.filter(([id]) => viewAllowed(id)).map(([id, l, i]) => `<a href="#${id}" class="${S.ui.view === id ? 'on' : ''}">${ic(i)}<span>${l}</span>${cnt[id] ? `<span class="cnt">${cnt[id]}</span>` : ''}</a>`).join('')}`).join('')}</nav>
-    <div class="foot">${esc(S.settings.sigle)} · ${esc(S.settings.annee)}<br>${APP.name} · v${APP.version}</div>`;
+    <div class="foot">${esc(S.settings.sigle)} · ${esc(S.settings.annee)}<br>${APP.name} · v${APP.version}<br>${brandLine()}<div class="foot-links">${legalLinks()}</div></div>`;
   $('[data-home]', side).onclick = () => go('accueil');
 }
 function renderTop() {
@@ -144,8 +145,8 @@ function renderTop() {
     <span class="spacer"></span>
     <span class="pill ${['shared', 'cloud'].includes(S.mode) ? 'ok' : S.mode === 'demo' ? 'gold' : 'info'}" title="Stockage des données">${esc(modeLabel())}</span>
     <button class="btn sm ${isAdmin() ? 'gold' : ''}" data-user title="Mon compte : ${esc(a.name || '')} · ${esc(ROLES[a.role] || '')}">${ic(isDemo() ? 'star' : 'user')}${esc(who)}${isDemo() || (ROLES[a.role] || '') === who ? '' : ' · ' + esc((ROLES[a.role] || '').replace('Secrétariat des évaluations', 'Secrétariat'))}</button>`;
-  $$('[data-lv]', top).forEach(b => b.onclick = () => { S.ui.level = b.dataset.lv; lsSet('level', S.ui.level); render(); });
-  $('#sit-sel', top).onchange = ev => { S.ui.sit = +ev.target.value; lsSet('sit', S.ui.sit); render(); };
+  $$('[data-lv]', top).forEach(b => b.onclick = () => { S.ui.level = b.dataset.lv; prefSet('level', S.ui.level); render(); });
+  $('#sit-sel', top).onchange = ev => { S.ui.sit = +ev.target.value; prefSet('sit', S.ui.sit); render(); };
   $('[data-menu]', top).onclick = () => { const sd = $('#side'); sd.classList.add('open'); const sc = document.createElement('div'); sc.className = 'scrim'; sc.onclick = () => { sd.classList.remove('open'); sc.remove(); }; document.body.appendChild(sc); };
   $('[data-user]', top).onclick = accountMenu;
   bindSearch($('#q', top), $('#q-res', top));
