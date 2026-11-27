@@ -10,6 +10,14 @@ Application web du secrétariat des évaluations du second cycle du Collège Fra
 | Variante Render (site statique) | https://ai721-astra-luz.onrender.com (après création du Blueprint) |
 | Version hors ligne | `livrables/AI721_ASTRA_LUZ_2.0_hors_ligne.html` |
 
+## Version 2.1 : accès sécurisé et synthèse des notes
+
+- Page d'accès : les interfaces des trois préfectures et de la coordination exigent un compte ; seule la démonstration (données fictives) reste libre.
+- Super administrateur : crée les comptes des préfets adjoints de Seconde, Première et Terminale, imprime leurs fiches d'accès, autorise ou non la levée d'anonymat. Chaque préfet adjoint ne voit que sa préfecture.
+- Mots de passe : empreinte PBKDF2-SHA-256 (150 000 itérations) en base locale, Firebase Authentication en base en ligne ; mot de passe provisoire changé à la première connexion ; verrouillage après 30 minutes d'inactivité ; mot de passe redemandé avant une levée d'anonymat, une restauration ou un effacement.
+- Synthèse des notes par classe (PDF et Excel) pour une situation, un trimestre ou l'année : moyenne de la classe avec coefficients, taux de réussite de la classe, taux de réussite par matière, matières à problème (taux inférieur à 50 %, seuil réglable).
+- Les données déjà saisies sont conservées : même adresse, même base dans le navigateur (`astraluz-reel`), même structure de documents.
+
 ## Contenu du dépôt
 
 | Dossier | Contenu |
@@ -46,4 +54,4 @@ cd docs && node cdc2.js && node manuel2.js && python3 convert.py AI721_ASTRA_LUZ
 
 Les diagrammes se rendent avec `node scripts/render-uml.cjs /tmp/libs/mermaid-10.9.1/package/dist/mermaid.min.js`.
 
-Commanditaire : M. ANDJE IBOT Georges, coordonnateur d'informatique du second cycle. Éditeur : AI721 TECH STUFF.
+Commanditaire : ABBÉ NKODO MANGA, coordonnateur du second cycle. Éditeur : AI721 TECH STUFF.

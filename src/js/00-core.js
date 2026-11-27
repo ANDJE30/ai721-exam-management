@@ -2,7 +2,7 @@
 /* =====================================================================
    AI721_ASTRA_LUZ_2.0 — noyau : constantes, utilitaires, stockage, état
    ===================================================================== */
-const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.0.0', build: '2026-11' };
+const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.1.0', build: '2026-11', site: 'https://andje30.github.io/ai721-exam-management/' };
 
 const LEVELS = [
   { id: '2nde', code: 1, nom: 'Seconde', pref: 'Préfecture de Seconde', roman: '2nde' },
@@ -73,14 +73,14 @@ const DEFAULT_SETTINGS = {
   tutelle: 'Secrétariat à l’Éducation de l’Archidiocèse de Yaoundé',
   ville: 'Yaoundé',
   annee: '2026-2027',
-  coordo: 'M. ANDJE IBOT Georges',
-  coordoTitre: 'Coordonnateur d’informatique du second cycle',
+  coordo: 'ABBÉ NKODO MANGA',
+  coordoTitre: 'Coordonnateur du second cycle',
   prefets: { '2nde': '', '1ere': '', 'tle': '' },
   enteteFR: 'RÉPUBLIQUE DU CAMEROUN\nPaix – Travail – Patrie\nMINISTÈRE DES ENSEIGNEMENTS SECONDAIRES\nSECRÉTARIAT À L’ÉDUCATION DE L’ARCHIDIOCÈSE DE YAOUNDÉ\nCOLLÈGE FRANÇOIS-XAVIER VOGT',
   enteteEN: 'REPUBLIC OF CAMEROON\nPeace – Work – Fatherland\nMINISTRY OF SECONDARY EDUCATION\nEDUCATION SECRETARIAT OF THE ARCHDIOCESE OF YAOUNDÉ\nFRANÇOIS-XAVIER VOGT COLLEGE',
   logo: '', pdfStyle: 'etablissement', departement: 'Secrétariat des évaluations',
   trimCourant: 1, sitCourante: 1,
-  seuilReussite: 10, delaiSaisie: 7, tailleLot: 25, ecartDouble: 3,
+  seuilReussite: 10, seuilProbleme: 50, delaiSaisie: 7, tailleLot: 25, ecartDouble: 3,
   sitDates: {}
 };
 
@@ -113,6 +113,14 @@ function deepMerge(a, b) {
     else out[k] = v;
   }
   return out;
+}
+/* Mise à jour 2.1 : nouveau coordonnateur du second cycle */
+const OLD_COORDO = ['M. ANDJE IBOT Georges'];
+function migrateSettings(st) {
+  let ch = false;
+  if (!st.coordo || OLD_COORDO.includes(st.coordo)) { if (st.coordo !== DEFAULT_SETTINGS.coordo) ch = true; st.coordo = DEFAULT_SETTINGS.coordo; if (!st.coordoTitre || /^Coordonnateur d.informatique du second cycle$/.test(st.coordoTitre)) st.coordoTitre = DEFAULT_SETTINGS.coordoTitre; }
+  if (st.seuilProbleme === undefined) st.seuilProbleme = 50;
+  return ch;
 }
 async function sha256(txt) {
   try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -204,8 +212,10 @@ const trimOfSit = s => Math.ceil(s / 2);
 async function audit(action, detail = '', level = '') {
   const day = todayISO().replace(/-/g, '');
   const key = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  const who = S.mode === 'cloud' ? (S.caps.userName || 'Utilisateur') : (S.ui.role === 'coordination' ? 'Coordination' : 'Secrétariat');
-  try { await S.store.update('logs/' + day, { day: todayISO(), entries: { [key]: { at: Date.now(), who, uid: S.caps.userId || null, role: S.ui.role, action, detail: String(detail).slice(0, 400), level: level || S.ui.level || '' } } }); } catch (e) { }
+  const acct = (typeof AUTH !== 'undefined' && AUTH.acct) || null;
+  const who = acct ? (acct.name || acct.login) : (S.caps.userName || 'Utilisateur');
+  if (!S.store) return;
+  try { await S.store.update('logs/' + day, { day: todayISO(), entries: { [key]: { at: Date.now(), who, uid: S.caps.userId || acct?.id || null, login: acct?.login || '', role: acct?.role || S.ui.role, action, detail: String(detail).slice(0, 400), level: level || S.ui.level || '' } } }); } catch (e) { }
 }
 
 /* ---------------- Chargement / initialisation ---------------- */
@@ -217,6 +227,7 @@ async function loadAll() {
   S.initialized = !!settings;
   S.settings = deepMerge(clone(DEFAULT_SETTINGS), settings || {});
   if (!S.settings.logo) S.settings.logo = DEFAULT_LOGO;
+  if (migrateSettings(S.settings) && settings) S.migrated = true;
   S.subjects = (subjects && subjects.list) || (settings ? [] : clone(DEFAULT_SUBJECTS));
   S.teachers = (teachers && teachers.list) || [];
   S.rooms = (rooms && rooms.list) || [];

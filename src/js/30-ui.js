@@ -31,7 +31,9 @@ const ICONS = {
   file: '<path d="M14 3H6.5C5.7 3 5 3.7 5 4.5v15c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V8z"/><path d="M14 3v5h5"/>',
   shuffle: '<path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.6 0 2.8-1.6 3.8-3.6M14 7h7M18 4l3 3-3 3M18 14l3 3-3 3"/>',
   user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
-  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -73,15 +75,14 @@ function confirmBox(title, msg, okLabel = 'Confirmer', danger = false) {
     const obs = new MutationObserver(() => { if (!document.body.contains(md.el)) { fin(false); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
   });
 }
-async function requireCoord(reason) {
-  if (S.mode === 'cloud') { if (CLOUD.profile?.role === 'coordination') return true; toast('Action réservée au compte de coordination.', 'bad'); return false; }
-  if (S.ui.role === 'coordination' && S.ui.unlocked) return true;
-  if (!S.security.pinHash) { S.ui.role = 'coordination'; S.ui.unlocked = true; toast('Aucun code PIN défini : action autorisée. Définissez un PIN dans les paramètres.', ''); renderTop(); return true; }
-  return new Promise(res => { let ok = false;
-    openModal({ title: 'Code PIN de la coordination', body: `<p class="muted">${esc(reason || 'Cette action est réservée à la coordination.')}</p><label class="f">Code PIN<input class="in mono" id="pin-in" type="password" inputmode="numeric" autocomplete="off"></label><p class="small" id="pin-err" style="color:var(--bad)"></p>`,
-      actions: [{ label: 'Annuler', onClick: c => { c(); res(false); } }, { label: 'Valider', cls: 'primary', onClick: async (c, m) => { const v = $('#pin-in', m).value; if (await sha256('astraluz:' + v) === S.security.pinHash) { S.ui.role = 'coordination'; S.ui.unlocked = true; ok = true; c(); renderTop(); audit('Accès coordination', 'Déverrouillage par PIN'); res(true); } else { $('#pin-err', m).textContent = 'Code incorrect.'; return false; } } }],
-      onOpen: m => $('#pin-in', m).addEventListener('keydown', ev => { if (ev.key === 'Enter') $('footer .primary', m).click(); }) });
-  });
+/* Droits sur les actions sensibles. kind : 'lift' (levée d'anonymat, corrections après levée, clôture, correspondance),
+   'manage' (suppressions dans la préfecture), 'admin' (super administrateur). strong : mot de passe redemandé. */
+async function requireCoord(reason, kind = 'lift', lv, strong = false) {
+  lv = lv || (S.ui.level && S.ui.level !== 'all' ? S.ui.level : '');
+  const ok = kind === 'admin' ? isAdmin() : kind === 'manage' ? canManageLevel(lv) : canLiftLevel(lv);
+  if (!ok) { toast(kind === 'admin' ? 'Action réservée au super administrateur.' : kind === 'manage' ? 'Action réservée au préfet adjoint de la préfecture et au super administrateur.' : 'Votre compte n’est pas habilité à lever l’anonymat ni à corriger une note après levée. Adressez-vous au super administrateur.', 'bad'); return false; }
+  if (strong) return confirmIdentity(reason);
+  return true;
 }
 
 /* Codes-barres à l'écran */

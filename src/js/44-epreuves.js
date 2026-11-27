@@ -62,7 +62,7 @@ V.epreuves = el => {
     if (k === 'listes') runPdf(`listes-classe-${base}.pdf`, 'Listes de classe', doc => addListesClasse(doc, [e]));
     if (k === 'emarg') runPdf(`emargement-${base}.pdf`, 'Émargement', doc => addEmargement(doc, [e]));
     if (k === 'bord') runPdf(`bordereaux-${base}.pdf`, 'Bordereaux de notation', doc => addBordereaux(doc, [e]));
-    if (k === 'corr') { if (await requireCoord('La table de correspondance relie chaque code à un élève.')) runPdf(`correspondance-${base}.pdf`, 'Table de correspondance', doc => addCorrespondance(doc, [e])); }
+    if (k === 'corr') { if (await requireCoord('La table de correspondance relie chaque code à un élève.', 'lift', e.level)) runPdf(`correspondance-${base}.pdf`, 'Table de correspondance', doc => addCorrespondance(doc, [e])); }
     if (k === 'etiq') labelDialog([e], base);
     if (k === 'dossier') runPdf(`dossier-${base}.pdf`, 'Dossier de l’épreuve', doc => addDossierJournee(doc, [e], { emarg: true, listes: true, bord: true }));
   });
@@ -83,7 +83,7 @@ function labelDialog(evs, base) {
 
 /* ---------- Saisie anonyme ---------- */
 V.saisie = el => {
-  const list = scopeEvals(e => e.placement && (!e.anon?.lifted || S.ui.role === 'coordination') && e.status !== 'cloturee');
+  const list = scopeEvals(e => e.placement && (!e.anon?.lifted || canLiftLevel(e.level)) && e.status !== 'cloturee');
   if (!list.length) { el.innerHTML = pageHead('Saisie anonyme des notes') + `<div class="panel empty"><h3>Aucune épreuve prête pour la saisie</h3><p>Une épreuve devient saisissable dès que ses codes-barres sont générés.</p></div>`; return; }
   let e = S.evals[S.ui.sel.seval]; if (!e || !list.includes(e)) e = list.find(x => ['composee', 'saisie'].includes(x.status)) || list[list.length - 1]; S.ui.sel.seval = e.id;
   const mode = S.ui.sel.smode || 'scan'; const p = progressOf(e);
@@ -97,8 +97,8 @@ V.saisie = el => {
   (mode === 'scan' ? saisieScan : saisieGrille)($('#sv-body', el), e);
 };
 async function storeMark(e, table, mark, reason) {
-  const k = markKey(table); mark.at = Date.now(); mark.by = S.caps.userName || (S.ui.role === 'coordination' ? 'Coordination' : 'Secrétariat');
-  if (e.anon?.lifted) { if (!(await requireCoord('Modifier une note après la levée d’anonymat.'))) return false; mark.corr = reason || 'correction'; }
+  const k = markKey(table); mark.at = Date.now(); mark.by = S.caps.userName || AUTH.acct?.name || 'Secrétariat';
+  if (e.anon?.lifted) { if (!(await requireCoord('Modifier une note après la levée d’anonymat.', 'lift', e.level))) return false; mark.corr = reason || 'correction'; }
   e.marks = e.marks || {}; const prev = e.marks[k]; e.marks[k] = mark;
   const patch = { marks: { [k]: mark }, updatedAt: Date.now() };
   if (['preparee', 'composee', 'planifiee'].includes(e.status)) { e.status = 'saisie'; patch.status = 'saisie'; }
@@ -176,7 +176,7 @@ function saisieGrille(box, e) {
     for (const tr of $$('tr[data-t]', box)) { const t = +tr.dataset.t; const a = parseMarkInput($('.g1', tr).value, bar); if (!a) continue; if (a.err) { errs++; $('.g1', tr).style.borderColor = 'var(--bad)'; continue; } const mk = { ...a }; if (e.double && a.st === 'P') { const b = parseMarkInput($('.g2', tr).value, bar); const c = parseMarkInput($('.g3', tr).value, bar); if ((b && b.err) || (c && c.err)) { errs++; continue; } mk.n2 = b && b.st === 'P' ? b.n : null; mk.n3 = c && c.st === 'P' ? c.n : null; } const old = e.marks?.[markKey(t)]; if (old && old.st === mk.st && old.n === mk.n && (old.n2 ?? null) === (mk.n2 ?? null) && (old.n3 ?? null) === (mk.n3 ?? null)) continue; mk.at = Date.now(); mk.by = S.caps.userName || 'Secrétariat'; patch[markKey(t)] = mk; }
     if (errs) { toast(`${errs} note(s) invalide(s) : corrigez les cases en rouge.`, 'bad'); return; }
     const n = Object.keys(patch).length; if (!n) { toast('Aucun changement à enregistrer.'); return; }
-    if (e.anon?.lifted) { if (!(await requireCoord('Modifier des notes après la levée d’anonymat.'))) return; reason = await askReason(); if (!reason) return; Object.values(patch).forEach(m => m.corr = reason); }
+    if (e.anon?.lifted) { if (!(await requireCoord('Modifier des notes après la levée d’anonymat.', 'lift', e.level))) return; reason = await askReason(); if (!reason) return; Object.values(patch).forEach(m => m.corr = reason); }
     e.marks = { ...(e.marks || {}), ...patch }; const up = { marks: patch, updatedAt: Date.now() }; if (['preparee', 'composee', 'planifiee'].includes(e.status)) { e.status = 'saisie'; up.status = 'saisie'; }
     await withBusy('Enregistrement…', () => S.store.update('evals/' + e.id, up)); audit('Saisie par bordereau', `${evalShort(e)} ${levelById(e.level).roman} lot ${li + 1} : ${n} note(s)${reason ? ' · motif : ' + reason : ''}`, e.level);
     toast(`${n} note(s) enregistrée(s).`, 'ok'); if (li < nl - 1) S.ui.sel.lot = li + 1; render();
@@ -189,21 +189,21 @@ V.resultats = el => {
   if (!list.length) { el.innerHTML = pageHead('Désanonymat et résultats') + '<div class="panel empty"><h3>Aucune épreuve avec codes</h3></div>'; return; }
   let e = S.evals[S.ui.sel.reval]; if (!e || !list.includes(e)) e = list.find(x => !x.anon?.lifted && progressOf(x).missing === 0) || list.filter(x => x.anon?.lifted).pop() || list[0]; S.ui.sel.reval = e.id;
   const p = progressOf(e); const lifted = !!e.anon?.lifted;
-  el.innerHTML = pageHead('Désanonymat et résultats', 'La levée d’anonymat rattache chaque note à son élève grâce à la table de correspondance. Elle est réservée à la coordination et inscrite au journal.') + `
+  el.innerHTML = pageHead('Désanonymat et résultats', 'La levée d’anonymat rattache chaque note à son élève grâce à la table de correspondance. Elle est réservée au super administrateur et aux préfets adjoints habilités, et inscrite au journal.') + `
     <div class="panel"><div class="row"><label class="f" style="flex:1;min-width:260px">Épreuve${evalPicker(list, e.id, 'rs-sel')}</label></div></div>
     ${lifted ? '' : `<div class="panel"><header><h3>Contrôles avant levée</h3></header><div class="stack small">
       <div class="row">${p.missing === 0 ? '<span class="pill ok">conforme</span>' : '<span class="pill bad">incomplet</span>'} Copies traitées : <b>${p.done} / ${p.total}</b>${p.missing ? ` · ${p.missing} sans note` : ''}</div>
       <div class="row">${p.arb === 0 ? '<span class="pill ok">conforme</span>' : '<span class="pill warn">à arbitrer</span>'} Double correction : ${e.double ? `${p.arb} copie(s) en attente de troisième note` : 'non requise'}</div>
-      <div class="row"><span class="pill ${S.ui.role === 'coordination' ? 'ok' : 'neutral'}">${S.ui.role === 'coordination' ? 'déverrouillé' : 'PIN requis'}</span> Profil coordination</div>
+      <div class="row"><span class="pill ${canLiftLevel(e.level) ? 'ok' : 'bad'}">${canLiftLevel(e.level) ? 'habilité' : 'non habilité'}</span> Compte ${esc(AUTH.acct?.name || '')} · mot de passe redemandé avant la levée</div>
       <div class="row" style="margin-top:6px"><button class="btn gold" data-act="lift">${ic('unlock')}Lever l’anonymat</button></div></div></div>`}
     <div id="res-body" class="stack"></div>`;
   $('#rs-sel', el).onchange = ev => { S.ui.sel.reval = ev.target.value; render(); };
   const lift = $('[data-act=lift]', el);
   if (lift) lift.onclick = async () => {
-    if (!(await requireCoord('Lever l’anonymat d’une épreuve.'))) return;
+    if (!(await requireCoord(`Lever l’anonymat : ${evalLabel(e)} · ${levelById(e.level).nom}.`, 'lift', e.level, true))) return;
     const force = p.missing > 0 || p.arb > 0;
     if (!(await confirmBox('Lever l’anonymat', `${esc(evalLabel(e))} · ${levelById(e.level).nom}<br><br>${p.done} copie(s) traitée(s) sur ${p.total}.${force ? `<br><b style="color:var(--bad)">${p.missing} copie(s) sans note finale : elles apparaîtront comme non rendues.</b>` : ''}<br><br>Les noms deviendront visibles pour tous les utilisateurs de la base.`, force ? 'Lever malgré tout' : 'Lever l’anonymat', force))) return;
-    e.anon = { lifted: true, at: Date.now(), by: S.caps.userName || 'Coordination', forced: force, missing: p.missing };
+    e.anon = { lifted: true, at: Date.now(), by: S.caps.userName || AUTH.acct?.name || 'Coordination', forced: force, missing: p.missing };
     e.status = 'desanonymisee'; await saveEval(e); audit('Levée d’anonymat', `${evalShort(e)} ${levelById(e.level).roman} : ${p.done}/${p.total} copies${force ? ' (forcée)' : ''}`, e.level);
     toast('Anonymat levé.', 'ok'); render();
   };
@@ -230,6 +230,6 @@ V.resultats = el => {
     if (k === 'pv') runPdf(`pv-levee-anonymat-${base}.pdf`, 'PV de levée d’anonymat', doc => addPV(doc, e));
     if (k === 'stats') runPdf(`statistiques-${base}.pdf`, 'Rapport statistique', doc => addStats(doc, [e]));
     if (k === 'xlsx') xlsxSave(`notes-${base}.xlsx`, cids.map(c => ({ name: S.classes[c].nom, rows: [[`${subjByCode(e.subj).nom} · T${e.trim} S${e.sit} · ${fmtDate(e.date, 'short')}`], ['N°', 'Matricule', 'Noms et prénoms', 'Sexe', 'Note /20', 'Rang', 'Appréciation'], ...withRanks(res[c] || []).map((r, i) => [i + 1, r.mat, r.name, r.sexe, r.note === null ? r.st : Math.round(r.note * 100) / 100, r.rang || '', appreciation(r.note)])], cols: [5, 12, 34, 6, 9, 6, 16] })));
-    if (k === 'close') { if (!(await requireCoord('Clôturer l’épreuve : plus aucune note ne pourra être modifiée.'))) return; if (await confirmBox('Clôturer l’épreuve', 'Après clôture, les notes sont figées.', 'Clôturer')) { e.status = 'cloturee'; await saveEval(e); audit('Clôture', `${evalShort(e)} ${levelById(e.level).roman}`, e.level); render(); } }
+    if (k === 'close') { if (!(await requireCoord('Clôturer l’épreuve : plus aucune note ne pourra être modifiée.', 'lift', e.level))) return; if (await confirmBox('Clôturer l’épreuve', 'Après clôture, les notes sont figées.', 'Clôturer')) { e.status = 'cloturee'; await saveEval(e); audit('Clôture', `${evalShort(e)} ${levelById(e.level).roman}`, e.level); render(); } }
   });
 };

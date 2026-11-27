@@ -36,12 +36,12 @@ V.eleves = el => {
     if (a === 'import') importStudents(c);
     if (a === 'tpl') xlsxSave('modele-import-eleves.xlsx', [{ name: 'Élèves', rows: [['Matricule', 'Nom', 'Prénoms', 'Sexe', 'Date de naissance', 'Classe', 'Statut'], ['26V0001', 'NOM', 'Prénom', 'F', '2010-03-14', c.nom, 'nouveau']], cols: [12, 22, 26, 6, 16, 10, 12] }]);
     if (a === 'export') xlsxSave(`liste-${fileSafe(c.nom)}.xlsx`, [{ name: c.nom, rows: [['N°', 'Matricule', 'Nom', 'Prénoms', 'Sexe', 'Date de naissance', 'Statut'], ...list.map((s, i) => [i + 1, s.mat, upperName(s.nom), capName(s.prenom), s.sexe, s.dn, s.statut])], cols: [5, 12, 22, 26, 6, 14, 12] }]);
-    if (a === 'clear') { if (!(await requireCoord('Vider la liste d’une classe.'))) return; if (await confirmBox('Vider la classe', `Supprimer les ${list.length} élèves de ${esc(c.nom)} ? Les épreuves déjà réparties gardent leur table de correspondance.`, 'Vider la classe', true)) { c.students = []; await saveClass(c); audit('Élèves', `Classe ${c.nom} vidée`); render(); } }
+    if (a === 'clear') { if (!(await requireCoord('Vider la liste d’une classe.', 'manage', c.level))) return; if (await confirmBox('Vider la classe', `Supprimer les ${list.length} élèves de ${esc(c.nom)} ? Les épreuves déjà réparties gardent leur table de correspondance.`, 'Vider la classe', true)) { c.students = []; await saveClass(c); audit('Élèves', `Classe ${c.nom} vidée`); render(); } }
   });
 };
 function studentForm(c, s) {
   const isNew = !s; s = s || { id: uid('s'), mat: '', nom: '', prenom: '', sexe: 'F', dn: '', statut: 'nouveau' };
-  const lvCls = Object.values(S.classes).sort((a, b) => (a.level + pad(a.rang, 2)).localeCompare(b.level + pad(b.rang, 2)));
+  const lvCls = Object.values(S.classes).filter(x => canSeeLevel(x.level)).sort((a, b) => (a.level + pad(a.rang, 2)).localeCompare(b.level + pad(b.rang, 2)));
   openModal({ title: isNew ? `Nouvel élève · ${c.nom}` : fullName(s), body: `<div class="fgrid">
     <label class="f">Matricule<input class="in mono" id="f-mat" value="${esc(s.mat)}"></label>
     <label class="f">Nom<input class="in" id="f-nom" value="${esc(s.nom)}"></label>
@@ -50,7 +50,7 @@ function studentForm(c, s) {
     <label class="f">Date de naissance<input class="in" type="date" id="f-dn" value="${esc(s.dn)}"></label>
     <label class="f">Statut<select class="in" id="f-st">${optList([['nouveau', 'Nouveau'], ['redoublant', 'Redoublant'], ['parti', 'Sorti de la classe']], s.statut)}</select></label>
     <label class="f">Classe<select class="in" id="f-cl">${optList(lvCls.map(x => [x.id, `${levelById(x.level).roman} · ${x.nom}`]), c.id)}</select></label></div>`,
-    actions: [...(isNew ? [] : [{ label: `${ic('trash')}Supprimer`, cls: 'danger', onClick: async close => { if (!(await requireCoord('Supprimer un élève.'))) return false; c.students = c.students.filter(x => x.id !== s.id); await saveClass(c); audit('Élèves', `Suppression de ${fullName(s)} (${c.nom})`); close(); render(); } }]),
+    actions: [...(isNew ? [] : [{ label: `${ic('trash')}Supprimer`, cls: 'danger', onClick: async close => { if (!(await requireCoord('Supprimer un élève.', 'manage', c.level))) return false; c.students = c.students.filter(x => x.id !== s.id); await saveClass(c); audit('Élèves', `Suppression de ${fullName(s)} (${c.nom})`); close(); render(); } }]),
       { label: 'Annuler' }, { label: 'Enregistrer', cls: 'primary', onClick: async (close, m) => {
         const v = id => $(id, m).value.trim();
         if (!v('#f-nom')) { toast('Le nom est obligatoire.', 'bad'); return false; }
