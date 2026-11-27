@@ -4,6 +4,13 @@ Application web du secrétariat des évaluations du second cycle du Collège Fra
 
 Cette branche `gh-pages` contient le site prêt à servir. Elle ne contient aucune donnée d'élève : les données vivent soit dans le navigateur de chaque poste (base locale), soit dans la base Firebase du collège.
 
+## Accès (version 2.1)
+
+- Les interfaces des préfectures et de la coordination exigent un compte. Seule la démonstration (données fictives) reste libre.
+- Le **super administrateur** (identifiant `superadmin` en base locale) attribue les paramètres de connexion des **préfets adjoints** de Seconde, Première et Terminale. Chaque préfet adjoint ne voit que sa préfecture.
+- Le mot de passe provisoire du super administrateur est remis à part ; seule son empreinte PBKDF2 figure dans le code. Il est remplacé à la première connexion, qui produit aussi un code de secours à imprimer.
+- En base locale, les comptes sont propres à chaque navigateur, comme les données. Pour plusieurs postes, utiliser la base en ligne Firebase ci-dessous.
+
 ## Adresse
 
 https://andje30.github.io/ai721-exam-management/
@@ -30,7 +37,7 @@ Sur https://dashboard.render.com : **New › Blueprint**, choisir le dépôt AND
 7. Deux possibilités :
    - coller ce bloc dans l'application, **Paramètres et sauvegarde › Base en ligne (Firebase)**, sur chaque poste ;
    - ou remplacer `null` dans `config.js` de cette branche par ce bloc : tous les postes sont alors connectés d'office.
-8. Ouvrir l'application et **Créer un compte** : le premier compte créé sur une base vide devient le compte de **coordination**. Les comptes suivants attendent que la coordination leur attribue un rôle (écran *Utilisateurs et rôles*).
+8. Ouvrir l'application : sur la page d'accès, le bouton **Première mise en service** n'apparaît que sur une base vide. Il crée le compte du **super administrateur**. Le super administrateur crée ensuite, dans l'écran *Comptes et accès*, les comptes des trois préfets adjoints (Seconde, Première, Terminale) avec leur adresse e-mail ; une fiche d'accès PDF porte le mot de passe provisoire, à changer à la première connexion.
 
 La configuration `firebaseConfig` n'est pas un mot de passe : elle identifie le projet. La sécurité repose sur les comptes et sur les règles `firestore.rules`.
 
