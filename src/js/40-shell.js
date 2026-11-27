@@ -136,7 +136,7 @@ function renderTop() {
   const top = $('#top'); if (!top) return;
   const lvs = LEVELS.filter(l => canSeeLevel(l.id));
   const a = AUTH.acct || {};
-  const who = isDemo() ? 'Démonstration' : (a.name || a.login || 'Mon compte').split(' ').slice(0, 3).join(' ');
+  const who = isDemo() ? 'Visiteur' : (a.name || a.login || 'Mon compte').split(' ').slice(0, 3).join(' ');
   top.innerHTML = `<button class="btn ghost menu-btn" data-menu aria-label="Menu">${ic('menu')}</button>
     ${lvs.length > 1 || isAdmin() ? `<div class="lvl" role="tablist" aria-label="Préfecture">${lvs.map(l => `<button role="tab" data-lv="${l.id}" class="${S.ui.level === l.id ? 'on' : ''}" title="${l.pref}">${l.roman}</button>`).join('')}${isAdmin() ? `<button role="tab" data-lv="all" class="${S.ui.level === 'all' ? 'on' : ''}" title="Coordination du second cycle">Coord.</button>` : ''}</div>` : `<span class="pill accent plain" title="Votre préfecture">${esc(levelById(S.ui.level)?.pref || '')}</span>`}
     <select class="in" id="sit-sel" style="width:auto" aria-label="Situation courante">${sitOpts(curSit())}</select>

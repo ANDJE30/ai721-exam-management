@@ -118,8 +118,8 @@ function build({ product, docTitle, children, out }) {
         { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 30, bold: true, color: GREEN }, paragraph: { spacing: { before: 360, after: 120 }, outlineLevel: 0 } },
         { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 25, bold: true, color: GREEN }, paragraph: { spacing: { before: 240, after: 120 }, outlineLevel: 1 } },
         { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 22, bold: true, color: GOLD }, paragraph: { spacing: { before: 180, after: 100 }, outlineLevel: 2 } },
-        { id: 'TOC1', name: 'toc 1', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 20, color: INK }, paragraph: { spacing: { before: 24, after: 6, line: 246, lineRule: 'auto' }, tabStops: [{ type: TabStopType.RIGHT, position: CONTENT, leader: 'dot' }] } },
-        { id: 'TOC2', name: 'toc 2', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 19, color: INK }, paragraph: { spacing: { before: 0, after: 0, line: 246, lineRule: 'auto' }, indent: { left: 283 }, tabStops: [{ type: TabStopType.RIGHT, position: CONTENT, leader: 'dot' }] } }
+        { id: 'TOC1', name: 'toc 1', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 20, color: INK }, paragraph: { spacing: { before: 10, after: 2, line: 226, lineRule: 'auto' }, tabStops: [{ type: TabStopType.RIGHT, position: CONTENT, leader: 'dot' }] } },
+        { id: 'TOC2', name: 'toc 2', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 19, color: INK }, paragraph: { spacing: { before: 0, after: 0, line: 220, lineRule: 'auto' }, indent: { left: 283 }, tabStops: [{ type: TabStopType.RIGHT, position: CONTENT, leader: 'dot' }] } }
       ]
     },
     numbering: { config: numConfigs },

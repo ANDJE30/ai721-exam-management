@@ -4,11 +4,12 @@ classDiagram
     +nom, sigle, tutelle, ville
     +anneeScolaire
     +logo, styleEnTetePDF
-    +seuilReussite, delaiSaisie
+    +seuilReussite, seuilProbleme
+    +coordonnateur
   }
   class Niveau {
     +code : 1 Seconde | 2 Première | 3 Terminale
-    +prefet
+    +prefetAdjoint
   }
   class Classe {
     +nom
@@ -57,10 +58,20 @@ classDiagram
     +leve : booleen
     +leveLe, levePar, forcee
   }
-  class Utilisateur {
-    +nom, email
-    +role
+  class Compte {
+    +titulaire, identifiant
+    +role : super administrateur | préfet adjoint | secrétariat | lecture
     +prefectures
+    +leveeAutorisee
+    +empreinteMotDePasse (PBKDF2)
+    +changementObligatoire, actif
+  }
+  class SyntheseClasse {
+    +periode : situation | trimestre | année
+    +moyenneClasse()
+    +tauxReussite()
+    +tauxParMatiere()
+    +matieresAProbleme()
   }
   class EntreeJournal {
     +date, auteur, action, detail
@@ -79,4 +90,7 @@ classDiagram
   SalleAffectee "*" --> "1" Salle
   Placement "1" --> "0..1" Note
   Evaluation "1" --> "1" Anonymat
-  Utilisateur "1" --> "*" EntreeJournal
+  Compte "1" --> "*" EntreeJournal
+  Compte "*" --> "0..3" Niveau : accède à
+  SyntheseClasse "*" --> "1" Classe
+  SyntheseClasse "*" --> "*" Evaluation : épreuves désanonymisées

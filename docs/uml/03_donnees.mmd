@@ -3,8 +3,9 @@ erDiagram
   CLASSES ||--o{ EVALS : "classes evaluees"
   USERS ||--o{ LOGS : "actions"
   CFG {
-    string id PK "settings, subjects, teachers, rooms, security, owner"
-    map settings "etablissement, en-tete, logo, regles"
+    string id PK "settings, subjects, teachers, rooms, accounts, owner"
+    map settings "etablissement, coordonnateur, en-tete, regles, seuils"
+    array accounts "base locale : comptes, empreintes PBKDF2"
     array list "matieres, enseignants ou salles"
   }
   CLASSES {
@@ -35,11 +36,13 @@ erDiagram
     string uid PK "identifiant Firebase Auth"
     string name
     string email
-    string role
-    array levels
+    string role "coordination, prefet, secretariat, lecture, desactive"
+    array levels "prefectures accessibles"
+    bool canLift "levee d anonymat autorisee"
+    bool mustChange "mot de passe provisoire"
     number lastSeen
   }
   LOGS {
     string day PK "AAAAMMJJ"
-    map entries "at, who, role, action, detail"
+    map entries "at, who, login, role, action, detail, level"
   }

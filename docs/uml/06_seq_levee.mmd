@@ -1,14 +1,17 @@
 sequenceDiagram
   autonumber
-  actor C as Coordination
+  actor C as Super administrateur ou préfet adjoint habilité
   participant A as Application
   participant DB as Cloud Firestore
   C->>A: Désanonymat et résultats › Lever l'anonymat
   A->>A: contrôles (copies traitées, arbitrages)
+  A-->>C: « Confirmez votre identité »
+  C->>A: mot de passe
+  A->>A: vérification (empreinte ou réauthentification Firebase)
   A-->>C: récapitulatif, confirmation demandée
   C->>A: confirmer (ou lever malgré tout)
   A->>DB: écrire anon.lifted = vrai, statut désanonymisée
-  DB->>DB: règle : rôle coordination exigé
+  DB->>DB: règle : super administrateur, ou préfet adjoint habilité de ce niveau
   DB-->>A: accepté
   A->>DB: ajouter l'entrée au journal d'audit
   A-->>C: résultats nominatifs, rangs, statistiques

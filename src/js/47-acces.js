@@ -173,7 +173,7 @@ function renderGate(msg) {
       </form>
       <div class="panel stack gate-card">
         <div><div class="eyebrow">Accès libre</div><h2>Démonstration</h2></div>
-        <p class="small">Environ 1 400 élèves fictifs répartis dans les 29 classes, des épreuves planifiées, composées et désanonymisées. Rien n’est écrit dans la base réelle.</p>
+        <p class="small">Environ 1 500 élèves fictifs répartis dans les 29 classes, des épreuves planifiées, composées et désanonymisées. Rien n’est écrit dans la base réelle.</p>
         <button class="btn gold" type="button" id="lg-demo" style="justify-content:center">${ic('star')}Explorer avec des données fictives</button>
         <div class="gate-locks">${LEVELS.map(l => `<button type="button" class="gate-lock" data-lk="${l.id}">${ic('lock')}<span><b>${l.pref}</b><small>${esc(classesOfDefault(l.id))}</small></span></button>`).join('')}<button type="button" class="gate-lock" data-lk="all">${ic('lock')}<span><b>Coordination du second cycle</b><small>Super administrateur</small></span></button></div>
       </div>
@@ -443,7 +443,7 @@ function accessSheetDialog(items) {
     <p class="small muted">Adresse de l’application : <span class="mono">${esc(appUrl())}</span></p>`,
     actions: [{ label: 'Fermer' }, { label: `${ic('print')}Imprimer ${items.length > 1 ? 'les fiches (1 PDF)' : 'la fiche (PDF)'}`, cls: 'primary', onClick: () => { runPdf(`fiches-acces-${todayISO()}.pdf`, 'Fiches d’accès', doc => addFichesAcces(doc, items)); return false; } }] });
 }
-const appUrl = () => (window.ASTRA_WEB && /^https?:/.test(location.protocol)) ? location.origin + location.pathname : APP.site;
+const appUrl = () => (window.ASTRA_WEB && /^https?:/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? location.origin + location.pathname : APP.site;
 
 /* ---------- PDF : fiches d'accès et code de secours ---------- */
 function addFichesAcces(doc, items) {

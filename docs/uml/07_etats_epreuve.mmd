@@ -5,9 +5,9 @@ stateDiagram-v2
   CodesGeneres --> Composee : marquée composée
   CodesGeneres --> SaisieEnCours : première note
   Composee --> SaisieEnCours : première note
-  SaisieEnCours --> Desanonymisee : levée d'anonymat (coordination)
-  Desanonymisee --> Desanonymisee : correction motivée (coordination)
-  Desanonymisee --> Cloturee : clôture (coordination)
+  SaisieEnCours --> Desanonymisee : levée d'anonymat (compte habilité)
+  Desanonymisee --> Desanonymisee : correction motivée (compte habilité)
+  Desanonymisee --> Cloturee : clôture (compte habilité)
   Cloturee --> [*]
   Planifiee : Planifiée
   CodesGeneres : Codes générés

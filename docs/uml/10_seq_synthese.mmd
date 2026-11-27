@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor PA as Préfet adjoint
+  participant A as Application
+  participant B as Base
+  PA->>A: Synthèse des notes par classe, période « Trimestre 1 »
+  A->>B: épreuves de sa préfecture (lecture limitée au niveau)
+  B-->>A: épreuves et notes
+  A->>A: garder les épreuves désanonymisées de la période
+  A->>A: moyenne de chaque élève par matière, puis moyenne générale avec coefficients
+  A->>A: moyenne et taux de réussite de chaque classe
+  A->>A: taux de réussite par matière, matières sous 50 %
+  A-->>PA: écran : synthèse, matrice des taux, graphique
+  PA->>A: PDF (options : page par classe, classement)
+  A-->>PA: un seul fichier PDF
+  PA->>A: Excel
+  A-->>PA: un classeur de cinq feuilles
+  A->>B: entrée au journal d'audit
