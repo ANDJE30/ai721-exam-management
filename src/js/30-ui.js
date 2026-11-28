@@ -65,6 +65,9 @@ function openModal({ title, body, wide = false, actions = [], onOpen }) {
   const ft = $('footer', m);
   actions.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + (a.cls || ''); b.innerHTML = a.label; b.onclick = async () => { if (a.onClick) { const r = await a.onClick(close, m); if (r === false) return; } else close(); }; ft.appendChild(b); });
   document.body.appendChild(back);
+  /* Longueurs bornées par défaut : aucun champ ne reçoit un texte démesuré */
+  $$('input.in:not([type=number]):not([type=date]):not([type=time]):not([type=file]):not([maxlength])', m).forEach(i => { i.maxLength = 120; });
+  $$('textarea:not([maxlength])', m).forEach(t => { t.maxLength = 2000; });
   if (onOpen) onOpen(m, close);
   const f = $('input:not([type=hidden]):not([type=checkbox]),select,textarea', $('.body', m)); if (f) setTimeout(() => f.focus(), 30);
   return { close, el: m };
@@ -84,6 +87,31 @@ async function requireCoord(reason, kind = 'lift', lv, strong = false) {
   if (strong) return confirmIdentity(reason);
   return true;
 }
+
+/* Validation des formulaires : message sous le champ, aria-invalid, focus sur le premier champ fautif.
+   Règle : { id, label, req, max, min, int, num, pattern, patMsg, check(v) -> message ou '' } */
+function checkForm(root, rules) {
+  let first = null;
+  $$('.ferr', root).forEach(x => x.remove()); $$('[aria-invalid]', root).forEach(x => x.removeAttribute('aria-invalid'));
+  for (const r of rules) {
+    const inp = $(r.id, root); if (!inp) continue;
+    const v = String(inp.value ?? '').trim(); let msg = '';
+    if (r.req && !v) msg = `${r.label} : champ obligatoire.`;
+    else if (v && r.max && v.length > r.max) msg = `${r.label} : ${r.max} caractères au plus.`;
+    else if (v && r.pattern && !r.pattern.test(v)) msg = r.patMsg || `${r.label} : format non valide.`;
+    else if (v && (r.num || r.int)) { const n = Number(v.replace(',', '.')); if (!isFinite(n) || (r.int && !Number.isInteger(n))) msg = `${r.label} : nombre${r.int ? ' entier' : ''} attendu.`; else if ((r.min !== undefined && n < r.min) || (r.vmax !== undefined && n > r.vmax)) msg = `${r.label} : entre ${String(r.min).replace('.', ',')} et ${String(r.vmax).replace('.', ',')}.`; }
+    if (!msg && r.check) msg = r.check(v) || '';
+    if (msg) {
+      const id = 'err-' + inp.id; inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', id);
+      const e = document.createElement('small'); e.className = 'ferr'; e.id = id; e.setAttribute('role', 'alert'); e.textContent = msg;
+      (inp.closest('label') || inp.parentNode).appendChild(e); first = first || inp;
+    }
+  }
+  if (first) { first.focus(); return false; }
+  return true;
+}
+const NAME_RE = /^[\p{L}][\p{L}\p{M} '’.\-]*$/u;
+const yearSpan = () => { const m = String(S.settings.annee || '').match(/^(\d{4})-(\d{4})$/); return m ? [`${m[1]}-08-01`, `${m[2]}-08-31`] : ['2000-01-01', '2100-12-31']; };
 
 /* Codes-barres à l'écran */
 function bcSvg(code, opt = {}) {
@@ -111,31 +139,10 @@ function barChartSvg(data, { max = null, ref = null, h = 180, fmt = v => fmtNote
   return `<div class="chart">${s}</svg></div>`;
 }
 const kpi = (v, l, s = '') => `<div class="kpi"><span class="l">${l}</span><span class="v">${v}</span>${s ? `<span class="s">${s}</span>` : ''}</div>`;
-const progressBar = (pct, cls = '') => `<div class="bar ${cls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
+const progressBar = (pct, cls = '', label = 'Progression') => `<div class="bar ${cls}" role="progressbar" aria-label="${esc(label)}" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 const optList = (arr, sel) => arr.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 const levelOpts = sel => optList(LEVELS.map(l => [l.id, l.nom]), sel);
 const subjOpts = (sel, list) => optList((list || S.subjects).map(s => [s.code, `${s.abbr} · ${s.nom}`]), sel);
 const teacherOpts = sel => '<option value="">— non attribué —</option>' + optList(S.teachers.slice().sort((a, b) => a.nom.localeCompare(b.nom)).map(t => [t.id, teacherName(t.id)]), sel);
 const tsLabel = (t, s) => `Trimestre ${t} · Situation ${s}`;
 function sitOpts(sel) { let o = ''; for (let s = 1; s <= 6; s++) o += `<option value="${s}" ${+sel === s ? 'selected' : ''}>Situation ${s} (T${trimOfSit(s)})</option>`; return o; }
-
-/* Lecture de fichiers Excel / CSV */
-async function readSheet(file) {
-  await ensureXlsx();
-  return new Promise((res, rej) => {
-    if (!window.XLSX) return rej(new Error('Le module Excel n’est pas chargé.'));
-    const fr = new FileReader();
-    fr.onload = () => { try { const wb = window.XLSX.read(fr.result, { type: 'array', cellDates: true }); const sh = wb.Sheets[wb.SheetNames[0]]; const rows = window.XLSX.utils.sheet_to_json(sh, { defval: '', raw: false }); res({ rows, sheets: wb.SheetNames, wb }); } catch (e) { rej(new Error('Fichier illisible : ' + e.message)); } };
-    fr.onerror = () => rej(new Error('Lecture du fichier impossible.'));
-    fr.readAsArrayBuffer(file);
-  });
-}
-const pickCol = (row, names) => { const keys = Object.keys(row); for (const n of names) { const k = keys.find(k => norm(k).replace(/[^a-z0-9]/g, '') === n); if (k !== undefined) return String(row[k] ?? '').trim(); } return ''; };
-async function xlsxSave(filename, sheets) {
-  try { await ensureXlsx(); } catch (e) { }
-  if (!window.XLSX) { toast('Le module Excel n’est pas chargé.', 'bad'); return; }
-  const wb = window.XLSX.utils.book_new();
-  sheets.forEach(({ name, rows, cols }) => { const ws = window.XLSX.utils.aoa_to_sheet(rows); if (cols) ws['!cols'] = cols.map(w => ({ wch: w })); window.XLSX.utils.book_append_sheet(wb, ws, String(name).slice(0, 31).replace(/[\\/?*\[\]:]/g, '-')); });
-  const out = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  return saveBlob(filename, new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-}

@@ -10,16 +10,16 @@ function prefSet(k, v) {
   if (consentState()?.prefs) lsSet(k, v);
   else { try { localStorage.removeItem('astraluz:' + k); } catch (e) { } }
 }
-function setConsent(prefs) {
-  lsSet('consent', { v: 1, prefs: !!prefs, at: new Date().toISOString() });
+function setConsent(prefs, audience = prefs) {
+  lsSet('consent', { v: 2, prefs: !!prefs, audience: !!audience, at: new Date().toISOString() });
   if (!prefs) PREF_KEYS.forEach(k => { try { localStorage.removeItem('astraluz:' + k); } catch (e) { } });
   else { if (S.ui.level) lsSet('level', S.ui.level); if (S.ui.sit) lsSet('sit', S.ui.sit); }
   $('.consent')?.remove(); document.documentElement.classList.remove('has-consent');
 }
 function showConsentBanner() {
-  if (consentState() || $('.consent')) return;
+  if ((+consentState()?.v || 0) >= 2 || $('.consent')) return; /* nouvel usage (mesure d'audience) : accord redemandé */
   const b = document.createElement('section'); b.className = 'consent'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Cookies et stockage');
-  b.innerHTML = `<div class="consent-in"><p><b>Cookies et stockage.</b> Cette application ne dépose aucun cookie et n’utilise ni publicité ni mesure d’audience. Elle garde dans votre navigateur ce qui est nécessaire à son fonctionnement (session, base locale, sécurité). Avec votre accord, elle retient aussi la dernière préfecture et la dernière situation consultées. <a href="confidentialite.html#cookies" data-legal="confidentialite">En savoir plus</a></p>
+  b.innerHTML = `<div class="consent-in"><p><b>Cookies et stockage.</b> Cette application ne dépose aucun cookie et n’affiche aucune publicité. Elle garde dans votre navigateur ce qui est nécessaire à son fonctionnement (session, base locale, sécurité). Avec votre accord, elle retient aussi la dernière préfecture et la dernière situation consultées, et compte de façon anonyme les écrans consultés. <a href="confidentialite.html#cookies" data-legal="confidentialite">En savoir plus</a></p>
     <div class="row"><button class="btn sm" data-cs="0">Refuser le facultatif</button><button class="btn sm primary" data-cs="1">Accepter</button></div></div>`;
   document.body.appendChild(b);
   /* Réserve la hauteur du bandeau sous la page : les liens du bas restent accessibles */
@@ -29,11 +29,12 @@ function showConsentBanner() {
 }
 function consentDialog() {
   const c = consentState();
-  openModal({ title: 'Cookies et stockage', body: `<p class="small">Aucun cookie, aucune publicité, aucune mesure d’audience.</p>
+  openModal({ title: 'Cookies et stockage', body: `<p class="small">Aucun cookie, aucune publicité. La mesure d’audience est facultative et anonyme.</p>
     <div class="copy-card" style="grid-template-columns:1fr"><div><span>Nécessaire (toujours actif)</span><b style="font-family:inherit;font-size:13.5px;font-weight:500">Session de l’onglet, base locale et démonstration, compteur d’essais de connexion, configuration de la base en ligne, choix fait dans ce bandeau ; en base en ligne, jeton de connexion Firebase.</b></div></div>
     <label class="check"><input type="checkbox" id="cs-prefs" ${c?.prefs ? 'checked' : ''}> Mémoriser la dernière préfecture et la dernière situation consultées (facultatif)</label>
+    <label class="check"><input type="checkbox" id="cs-aud" ${c?.audience ? 'checked' : ''}> Mesure d’audience anonyme : compter les écrans consultés, sans nom ni identifiant (facultatif)</label>
     <p class="tiny muted">${c ? `Choix enregistré le ${esc(fmtDT(Date.parse(c.at)))}.` : 'Aucun choix enregistré.'} Détail dans la <a href="confidentialite.html#cookies" data-legal="confidentialite">politique de confidentialité</a>.</p>`,
-    actions: [{ label: 'Annuler' }, { label: 'Enregistrer', cls: 'primary', onClick: (close, m) => { setConsent($('#cs-prefs', m).checked); close(); toast('Choix enregistré.', 'ok'); } }] });
+    actions: [{ label: 'Annuler' }, { label: 'Enregistrer', cls: 'primary', onClick: (close, m) => { setConsent($('#cs-prefs', m).checked, $('#cs-aud', m).checked); close(); toast('Choix enregistré.', 'ok'); } }] });
 }
 /* Sur le site hébergé, les pages légales sont de vraies pages ; ailleurs (claude.ai, hors ligne), elles s'ouvrent dans une fenêtre */
 const legalAsPages = () => !!window.ASTRA_WEB && /^https?:$/.test(location.protocol);

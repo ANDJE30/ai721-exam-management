@@ -65,6 +65,13 @@ function openEvalForm(e, preset = {}) {
       const date = $('#e-date', m).value, start = $('#e-start', m).value, end = $('#e-end', m).value;
       if (!subj || !classes.length || !date || !start || !end) { toast('Matière, classes, date et créneau sont obligatoires.', 'bad'); return false; }
       if (minutes(end) <= minutes(start)) { toast('L’heure de fin doit suivre l’heure de début.', 'bad'); return false; }
+      const [y0, y1] = yearSpan();
+      if (!checkForm(m, [
+        { id: '#e-date', label: 'Date', req: true, check: d => (d < y0 || d > y1) ? `Date : dans l’année scolaire ${S.settings.annee}.` : '' },
+        { id: '#e-end', label: 'Fin', check: () => minutes(end) - minutes(start) > 300 ? 'Durée : cinq heures au plus.' : (minutes(start) < 360 || minutes(end) > 1140 ? 'Créneau : entre 6 h et 19 h.' : '') },
+        { id: '#e-dl', label: 'Échéance de saisie', check: d => d && d < date ? 'Échéance : le jour de l’épreuve ou après.' : '' },
+        { id: '#e-cons', label: 'Consignes', max: 2000 }
+      ])) return false;
       const probe = { id: e?.id || '_new', date, start, end, classes };
       const clash = Object.values(S.evals).filter(o => o.id !== probe.id && overlap(o, probe) && o.classes.some(c => classes.includes(c)));
       if (clash.length) { toast(`Conflit : ${clash.map(o => evalShort(o) + ' (' + o.start + ')').join(', ')} occupe déjà une de ces classes.`, 'bad'); return false; }
@@ -121,7 +128,7 @@ function situationWizard(sit) {
   $('#w-lv', m).onchange = build; $('[data-fill]', m).onclick = fill; build();
 }
 function importPlanning() {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv,.ods';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.ods,.csv';
   inp.onchange = async () => { try {
     const { rows } = await readSheet(inp.files[0]); let n = 0; const errs = [];
     for (const [i, r] of rows.entries()) {

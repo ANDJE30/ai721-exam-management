@@ -6,7 +6,7 @@ const NAV = [
   { grp: 'Référentiels', items: [['eleves', 'Élèves et classes', 'users'], ['matieres', 'Matières et enseignants', 'book'], ['salles', 'Salles de composition', 'door']] },
   { grp: 'Épreuves', items: [['epreuves', 'Préparation et codes-barres', 'barcode'], ['saisie', 'Saisie anonyme des notes', 'scan'], ['resultats', 'Désanonymat et résultats', 'unlock']] },
   { grp: 'Analyse et éditions', items: [['statistiques', 'Statistiques', 'chart'], ['synthese', 'Synthèse des notes par classe', 'table'], ['editions', 'Centre d’impression', 'print']] },
-  { grp: 'Système', items: [['journal', 'Journal d’audit', 'log'], ['utilisateurs', 'Comptes et accès', 'shield'], ['parametres', 'Paramètres et sauvegarde', 'gear']] }
+  { grp: 'Système', items: [['journal', 'Journal d’audit', 'log'], ['utilisateurs', 'Comptes et accès', 'shield'], ['audience', 'Mesure d’audience', 'chart'], ['parametres', 'Paramètres et sauvegarde', 'gear']] }
 ];
 const VIEW_IDS = NAV.flatMap(g => g.items.map(i => i[0]));
 const V = {}; // fonctions de rendu des vues
@@ -34,16 +34,18 @@ function route() {
 function render() {
   if (starAnim) { cancelAnimationFrame(starAnim); starAnim = null; }
   const app = $('#app');
-  setTitle();
+  setTitle(); trackView(S.ui.view);
   if (S.ui.view === 'accueil') { app.innerHTML = renderHome(); bindHome(); return; }
   if (!$('.shell', app)) { app.innerHTML = renderShellHTML(); }
   renderSide(); renderTop();
   const host = $('#view'); const el = document.createElement('div'); el.className = 'stack'; el.style.gap = '16px';
   host.replaceChildren(el);
-  try { (V[S.ui.view] || V.tableau)(el); } catch (e) { console.error(e); el.innerHTML = `<div class="callout bad">Erreur d’affichage : ${esc(e.message)}</div>`; }
+  try { (V[S.ui.view] || V.tableau)(el); markScrollables(el); } catch (e) { console.error(e); el.innerHTML = `<div class="callout bad">Erreur d’affichage : ${esc(e.message)}</div>`; }
   $('.side')?.classList.remove('open'); $('.scrim')?.remove();
   window.scrollTo(0, 0);
 }
+/* Zones défilantes (tableaux larges) atteignables au clavier et annoncées */
+function markScrollables(root) { const run = () => $$('.tw, .chart, .panel > div', root).forEach(d => { if (d.scrollWidth > d.clientWidth + 2 && !d.hasAttribute('tabindex')) { d.tabIndex = 0; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Zone défilante'); } }); requestAnimationFrame(run); setTimeout(run, 500); }
 const rerender = debounce(() => { if (S.ui.view !== 'accueil' && !S.ui.busyForm) { const y = window.scrollY; render(); window.scrollTo(0, y); } }, 250);
 
 /* ---------- Accueil ---------- */

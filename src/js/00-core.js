@@ -2,7 +2,7 @@
 /* =====================================================================
    AI721_ASTRA_LUZ_2.0 — noyau : constantes, utilitaires, stockage, état
    ===================================================================== */
-const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.2.0', build: '2026-11', editor: 'AI721', motto: 'Per ardua, ad astra.', site: 'https://andje30.github.io/ai721-exam-management/' };
+const APP = { name: 'AI721_ASTRA_LUZ_2.0', short: 'ASTRA LUZ', version: '2.3.0', build: '2026-11', editor: 'AI721', motto: 'Per ardua, ad astra.', site: 'https://andje30.github.io/ai721-exam-management/' };
 
 const LEVELS = [
   { id: '2nde', code: 1, nom: 'Seconde', pref: 'Préfecture de Seconde', roman: '2nde' },
@@ -106,9 +106,24 @@ const capName = s => String(s || '').trim().toLowerCase().replace(/(^|[\s\-'’]
 const fullName = st => `${upperName(st.nom)} ${capName(st.prenom)}`.trim();
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* Sécurité des données : chevrons neutralisés, caractères de contrôle retirés, longueur bornée.
+   Appliqué à chaque écriture, à chaque lecture de la base et à chaque import. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const RAW_KEYS = new Set(['logo', 'hash', 'salt', 'rhash', 'rsalt', 'sig']);
+const safeText = (s, max = 4000) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/</g, '‹').replace(/>/g, '›').slice(0, max);
+function sanitizeDeep(v, key = '', depth = 0) {
+  if (depth > 12) return null;
+  if (typeof v === 'string') return RAW_KEYS.has(key) ? (key === 'logo' && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v) ? '' : v) : safeText(v);
+  if (Array.isArray(v)) return v.map(x => sanitizeDeep(x, '', depth + 1));
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { if (UNSAFE_KEYS.has(k)) continue; o[safeText(k, 200)] = sanitizeDeep(x, k, depth + 1); } return o; }
+  return v;
+}
+/* Comparaison d'empreintes en temps constant */
+function ctEq(a, b) { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0 && a.length > 0; }
 function deepMerge(a, b) {
   const out = (a && typeof a === 'object' && !Array.isArray(a)) ? { ...a } : {};
   for (const [k, v] of Object.entries(b || {})) {
+    if (UNSAFE_KEYS.has(k)) continue;
     if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) out[k] = deepMerge(out[k], v);
     else out[k] = v;
   }
@@ -159,8 +174,8 @@ class LocalStore {
     try { const tx = this.idb.transaction('kv', 'readwrite'); const st = tx.objectStore('kv'); val === undefined ? st.delete(path) : st.put(val, path); } catch (e) { }
   }
   async get(path) { const v = this.mem.get(path); return v === undefined ? null : clone(v); }
-  async set(path, data) { this.mem.set(path, clone(data)); this._persist(path, clone(data)); }
-  async update(path, partial) { const cur = this.mem.get(path) || {}; const v = deepMerge(cur, partial); this.mem.set(path, v); this._persist(path, clone(v)); }
+  async set(path, data) { data = sanitizeDeep(clone(data)); this.mem.set(path, data); this._persist(path, clone(data)); }
+  async update(path, partial) { const cur = this.mem.get(path) || {}; const v = deepMerge(cur, sanitizeDeep(clone(partial))); this.mem.set(path, v); this._persist(path, clone(v)); }
   async delete(path) { this.mem.delete(path); this._persist(path, undefined); }
   async list(col) { const out = []; const pre = col + '/'; for (const [k, v] of this.mem) { if (k.startsWith(pre) && !k.slice(pre.length).includes('/')) out.push({ id: k.slice(pre.length), data: clone(v) }); } return out; }
   subscribe() { return () => { }; }
@@ -171,8 +186,9 @@ class SharedStore {
   constructor(db) { this.db = db; this.kind = 'shared'; this.exists = new Set(); }
   async _retry(fn) { try { return await fn(); } catch (e) { if (e && e.code === 'unavailable') { await sleep(400 + Math.random() * 600); return fn(); } throw e; } }
   async get(path) { const s = await this._retry(() => this.db.doc(path).get()); if (s.exists) { this.exists.add(path); return clone(s.data()); } return null; }
-  async set(path, data) { await this._retry(() => this.db.doc(path).set(clone(data))); this.exists.add(path); }
+  async set(path, data) { await this._retry(() => this.db.doc(path).set(sanitizeDeep(clone(data)))); this.exists.add(path); }
   async update(path, partial) {
+    partial = sanitizeDeep(clone(partial));
     if (!this.exists.has(path)) { const cur = await this.get(path); if (!cur) return this.set(path, deepMerge({}, partial)); }
     try { await this._retry(() => this.db.doc(path).update(clone(partial))); }
     catch (e) { if (e && e.code === 'invalid_argument') { const cur = await this.get(path); await this.set(path, deepMerge(cur || {}, partial)); } else throw e; }
@@ -230,15 +246,15 @@ async function loadAll() {
     st.get('cfg/settings'), st.get('cfg/subjects'), st.get('cfg/teachers'), st.get('cfg/rooms'), st.get('cfg/security'), st.list('classes'), st.list('evals')
   ]);
   S.initialized = !!settings;
-  S.settings = deepMerge(clone(DEFAULT_SETTINGS), settings || {});
+  S.settings = deepMerge(clone(DEFAULT_SETTINGS), sanitizeDeep(settings || {}));
   if (!S.settings.logo) S.settings.logo = DEFAULT_LOGO;
   if (migrateSettings(S.settings) && settings) S.migrated = true;
-  S.subjects = (subjects && subjects.list) || (settings ? [] : clone(DEFAULT_SUBJECTS));
-  S.teachers = (teachers && teachers.list) || [];
-  S.rooms = (rooms && rooms.list) || [];
+  S.subjects = sanitizeDeep((subjects && subjects.list) || (settings ? [] : clone(DEFAULT_SUBJECTS)));
+  S.teachers = sanitizeDeep((teachers && teachers.list) || []);
+  S.rooms = sanitizeDeep((rooms && rooms.list) || []);
   S.security = security || {};
-  S.classes = {}; classes.forEach(c => S.classes[c.id] = c.data);
-  S.evals = {}; evals.forEach(e => S.evals[e.id] = e.data);
+  S.classes = {}; classes.forEach(c => { if (!UNSAFE_KEYS.has(c.id)) S.classes[c.id] = sanitizeDeep(c.data); });
+  S.evals = {}; evals.forEach(e => { if (!UNSAFE_KEYS.has(e.id)) S.evals[e.id] = sanitizeDeep(e.data); });
 }
 function buildDefaultClasses() {
   const out = {};

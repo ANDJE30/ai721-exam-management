@@ -1,4 +1,4 @@
-// Manuel d'utilisation AI721_ASTRA_LUZ_2.0, version 2.2, gabarit AI721
+// Manuel d'utilisation AI721_ASTRA_LUZ_2.0, version 2.3, gabarit AI721
 const L = require('./lib2');
 const { P, H1, H2, H3, UL, OL, table, note, fig, cover, tocBlock, build, CONTENT } = L;
 const W = n => Math.round(CONTENT * n);
@@ -13,8 +13,8 @@ const body = [
     subtitle: 'Guide pas à pas pour le super administrateur, les préfets adjoints et le secrétariat des évaluations du second cycle, sur ordinateur, tablette et téléphone',
     meta: [
       ['Application', "AI721_ASTRA_LUZ_2.0 : planning des épreuves, codes-barres d'anonymat, saisie à la douchette, levée d'anonymat, synthèse des notes par classe, éditions PDF et Excel"],
-      ['Version', '2.2'],
-      ['Date', '27/11/2026'],
+      ['Version', '2.3'],
+      ['Date', '28/11/2026'],
       ['Public', 'Super administrateur, préfets adjoints de Seconde, de Première et de Terminale, secrétariat des évaluations, lecteurs (enseignants, direction)'],
       ['Coordination', 'ABBÉ NKODO MANGA, Principal et Préfet du second cycle'],
       ['Établissement', 'Collège François-Xavier Vogt, Yaoundé'],
@@ -85,10 +85,10 @@ const body = [
   H2('3.6 La démonstration, sans compte'),
   P("« Explorer avec des données fictives » ouvre l'application complète, avec tous les droits, sur 29 classes et environ 1 500 élèves inventés. Une bande hachurée rappelle le mode. Rien n'y touche la base réelle, et « Quitter la démonstration » ramène à la page d'accès. C'est le terrain d'entraînement des nouveaux agents."),
   H2('3.7 Cookies et pages d\'information'),
-  P("À la première visite, un bandeau rappelle que l'application ne dépose aucun cookie et n'utilise ni publicité ni mesure d'audience. Le stockage nécessaire (session, base locale, sécurité) fonctionne toujours. « Accepter » autorise en plus la mémorisation de la dernière préfecture et de la dernière situation ; « Refuser le facultatif » l'interdit et efface ce qui avait été retenu."),
+  P("À la première visite, un bandeau rappelle que l'application ne dépose aucun cookie et n'affiche aucune publicité. Le stockage nécessaire (session, base locale, sécurité) fonctionne toujours. « Accepter » autorise en plus deux usages facultatifs : la mémorisation de la dernière préfecture et de la dernière situation, et la mesure d'audience anonyme. « Refuser le facultatif » les interdit et efface ce qui avait été retenu. Depuis la version 2.3, le bandeau revient une fois chez ceux qui avaient déjà répondu, puisque la mesure d'audience est un usage nouveau."),
   fig(C('59-bandeau-cookies'), 'Bandeau d\'information à la première visite'),
   P("Le choix se modifie à tout moment par le lien « Cookies et stockage », en bas du menu et de la page d'accès. Les liens voisins ouvrent la politique de confidentialité et les conditions générales d'utilisation : dans un nouvel onglet sur le site, dans une fenêtre sur la version claude.ai et le fichier hors ligne."),
-  fig(C('61-cookies-dialogue'), 'Réglage du stockage facultatif', 600, 420),
+  fig(C('61-cookies-dialogue'), 'Réglage des usages facultatifs', 600, 420),
   fig(C('60-confidentialite'), 'Politique de confidentialité'),
 
   H1('4. Mise en ligne et premiers réglages'),
@@ -141,7 +141,11 @@ const body = [
   H2('4.7 Partager le lien'),
   P("Collé dans WhatsApp, un courriel ou un réseau social, le lien du site affiche une carte d'aperçu : titre, description et image aux couleurs de l'application. Pour que les moteurs de recherche trouvent la page d'accès, déclarez une fois le fichier sitemap.xml dans Google Search Console ; à l'adresse andje30.github.io/ai721-exam-management/, le fichier robots.txt ne compte pas, car il n'est pas à la racine du domaine."),
   fig(C('62-og-image'), 'Image d\'aperçu du lien (1200 × 630 pixels)', 520, 300),
-  H2('4.8 Ce que voit un préfet adjoint'),
+  H2('4.8 Mesure d\'audience'),
+  P("L'écran « Mesure d'audience », dans le menu Système, additionne sur trente jours les sessions et les écrans consultés, par préfecture et par rôle. Seuls les postes dont l'utilisateur a donné son accord sont comptés, et aucun nom n'est enregistré. Le tableau signale l'écran le plus consulté : un écran de saisie très fréquenté en fin de situation, un écran de synthèse ouvert au conseil de classe."),
+  fig(C('63-audience'), 'Mesure d\'audience du super administrateur'),
+  P("Pour compter aussi les visites du site public, créez un compte gratuit sur goatcounter.com (service sans cookie), choisissez un code, par exemple cfxvogt, puis demandez qu'il soit inscrit dans le fichier config.js du site. Les visiteurs qui refusent la mesure ne sont jamais comptés."),
+  H2('4.9 Ce que voit un préfet adjoint'),
   P("Un préfet adjoint arrive directement sur le tableau de bord de sa préfecture. À la place des boutons 2nde, 1re, Tle et Coord., une pastille rappelle son niveau ; le menu ne contient ni Journal, ni Comptes, ni Paramètres. La recherche, le décodeur et les éditions se limitent à ses classes, et toute écriture dans une autre préfecture est refusée."),
   fig(C('48-prefet-tableau'), 'Tableau de bord d\'un préfet adjoint'),
 
@@ -178,9 +182,11 @@ const body = [
   P('La colonne de gauche liste les classes avec leur effectif ; la partie droite affiche la classe choisie. Le rang de la classe, qui entre dans le code-barres, est rappelé à côté du pôle.'),
   fig(C('04-eleves'), 'Liste d\'une classe'),
   H2('8.1 Importer les listes'),
-  OL(['Cliquez sur « Modèle Excel » pour obtenir les bons intitulés de colonnes.', 'Cliquez sur « Importer des listes » puis choisissez le fichier (Excel, OpenDocument ou CSV).', 'Lisez l\'aperçu : lignes valides par classe, lignes écartées et motif.', 'Choisissez « Ajouter » ou « Remplacer les listes des classes concernées ».', 'Cliquez sur Importer.']),
+  OL(['Cliquez sur « Modèle Excel » pour obtenir les bons intitulés de colonnes.', 'Cliquez sur « Importer des listes » puis choisissez le fichier (.xlsx, .ods ou .csv, 10 Mo au plus). L\'ancien format .xls d\'Excel 97-2003 n\'est plus accepté : enregistrez-le d\'abord en .xlsx.', 'Lisez l\'aperçu : lignes valides par classe, lignes écartées et motif.', 'Choisissez « Ajouter » ou « Remplacer les listes des classes concernées ».', 'Cliquez sur Importer.']),
   fig(C('05-import-eleves'), 'Import des élèves'),
   P('Une colonne « Classe » répartit tout un niveau en une fois. Un élève déjà présent (même matricule, ou mêmes nom et date de naissance) est mis à jour. Les dates au format 14/03/2010 ou 2010-03-14 sont reconnues.'),
+  P("Chaque formulaire vérifie ce qu'on y tape avant d'enregistrer : champ obligatoire vide, nom avec chiffres ou symboles, date de naissance invraisemblable, matricule déjà attribué, capacité de salle hors de 1 à 300. Le champ fautif s'entoure de rouge et le message s'affiche juste en dessous ; rien n'est enregistré tant que l'erreur demeure."),
+  fig(C('64-validation'), 'Formulaire d\'élève : erreurs signalées sous les champs'),
   H2('8.2 Modifier, transférer, retirer'),
   P('Le crayon en bout de ligne ouvre la fiche de l\'élève : identité, classe (transfert), statut « Sorti de la classe ». Supprimer reste réservé au préfet adjoint et au super administrateur.'),
   note('Un élève ajouté après la génération des codes d\'une épreuve n\'y figure pas. Le tableau de bord le signale : régénérez la répartition tant qu\'aucune note n\'est saisie.', 'warn'),
@@ -317,9 +323,14 @@ const body = [
     ['« Cette copie appartient à une autre épreuve »', 'Copie dans le mauvais paquet', 'Mettre de côté, saisir dans la bonne épreuve'],
     ['Étiquettes décalées', 'Impression ajustée ou mauvais format', 'Imprimer à 100 %, choisir le bon format'],
     ['« Quota gratuit du jour atteint »', 'Limite quotidienne Firebase dépassée', 'Reprendre le lendemain ; prévenir le super administrateur'],
-    ['Pastille « Base locale » au lieu de « Base en ligne »', 'Poste non connecté à Firebase', 'Paramètres › Base en ligne (chapitre 4.3)']
+    ['Pastille « Base locale » au lieu de « Base en ligne »', 'Poste non connecté à Firebase', 'Paramètres › Base en ligne (chapitre 4.3)'],
+    ['« Format .xls non pris en charge »', 'Fichier Excel 97-2003', 'Ouvrir le fichier dans Excel ou LibreOffice et l’enregistrer en .xlsx'],
+    ['« Fichier refusé : contenu décompressé trop volumineux »', 'Fichier anormal ou endommagé', 'Repartir du modèle Excel de l’application'],
+    ['Un champ s’entoure de rouge', 'Valeur refusée par la validation', 'Lire le message sous le champ et corriger'],
+    ['« Page introuvable » (404)', 'Adresse mal recopiée ou ancienne', 'Cliquer sur « Ouvrir l’application »']
   ], [W(.32), W(.28), W(.40)], { firstBold: true, size: 18, caption: 'Dépannage' }),
 
+  fig(C('65-page-404'), 'Page introuvable (404)', 520, 360),
   H1('Annexe A. Lire un code-barres'),
   table(['Chiffres', 'Sens', 'Exemple : 1 03 02 12 047 73'], [
     ['1er', 'Niveau : 1 Seconde, 2 Première, 3 Terminale', '1 : Seconde'], ['2e et 3e', 'Rang de la classe', '03 : 2C3'], ['4e et 5e', 'Code de la matière', '02 : Anglais'],
@@ -343,7 +354,7 @@ const body = [
     ['Élèves', 'Matricule, Nom, Prénoms, Sexe, Date de naissance, Classe, Statut', '« Noms et prénoms » en une colonne accepté ; « Classe » facultative'],
     ['Enseignants', 'Civilité, Nom, Prénoms, Téléphone', 'Doublons ignorés'], ['Salles', 'Salle (ou Nom), Capacité, Bâtiment', 'Salle déjà connue ignorée'],
     ['Planning', 'Niveau, Situation, Matière, Classes, Date, Début, Fin', 'Classes : « Toutes » ou liste ; heures au format 07:30']
-  ], [W(.15), W(.45), W(.40)], { firstBold: true, size: 18, caption: 'Formats des fichiers d\'import' })
+  ], [W(.15), W(.45), W(.40)], { firstBold: true, size: 18, caption: 'Formats des fichiers d\'import (.xlsx, .ods ou .csv, 10 Mo au plus)' })
 ];
 
 build({ product: 'AI721_ASTRA_LUZ_2.0', docTitle: 'Manuel d\'utilisation', children: body, out: __dirname + '/AI721_ASTRA_LUZ_2.0_Manuel_utilisation.docx' });

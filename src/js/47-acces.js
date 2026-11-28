@@ -43,7 +43,7 @@ const canSeeLevel = lv => allowedLevels().includes(lv);
 const canWrite = () => isAdmin() || ['prefet', 'secretariat'].includes(AUTH.acct?.role);
 const canLiftLevel = lv => isAdmin() || (AUTH.acct?.role === 'prefet' && !!AUTH.acct.canLift && (!lv || canSeeLevel(lv)));
 const canManageLevel = lv => isAdmin() || (AUTH.acct?.role === 'prefet' && (!lv || canSeeLevel(lv)));
-const ADMIN_VIEWS = ['journal', 'utilisateurs', 'parametres'];
+const ADMIN_VIEWS = ['journal', 'utilisateurs', 'audience', 'parametres'];
 const viewAllowed = v => !ADMIN_VIEWS.includes(v) || isAdmin();
 const acctLevelsLabel = a => (a.role === 'coordination' ? 'Tout le second cycle' : (a.levels || []).map(l => levelById(l)?.nom).filter(Boolean).join(', ') || 'aucune');
 
@@ -53,10 +53,10 @@ class GuardStore {
   _deny(msg) { toast(msg, 'bad'); return false; }
   _ok(path, data) {
     if (isAdmin()) return true;
-    if (path.startsWith('logs/')) return true;
+    if (path.startsWith('logs/') || path.startsWith('stats/')) return true;
     const a = AUTH.acct || {};
     if (!['prefet', 'secretariat'].includes(a.role)) return this._deny('Compte en lecture seule : aucune modification possible.');
-    if (['cfg/settings', 'cfg/security', 'cfg/accounts', 'cfg/owner'].includes(path)) return this._deny('Modification réservée au super administrateur.');
+    if (['cfg/settings', 'cfg/security', 'cfg/accounts', 'cfg/owner', 'cfg/subjects'].includes(path)) return this._deny('Modification réservée au super administrateur.');
     const [col, id] = path.split('/');
     if (col === 'classes' || col === 'evals') {
       const cur = (col === 'classes' ? S.classes : S.evals)[id];
@@ -76,7 +76,7 @@ class GuardStore {
 }
 
 /* ---------- Comptes en base locale ou partagée ---------- */
-async function accLoad() { try { const d = await AUTH.store.get('cfg/accounts'); AUTH.accounts = (d && d.list) || []; } catch (e) { AUTH.accounts = AUTH.accounts || []; } return AUTH.accounts; }
+async function accLoad() { try { const d = await AUTH.store.get('cfg/accounts'); AUTH.accounts = sanitizeDeep((d && d.list) || []).filter(a => a && typeof a.id === 'string' && typeof a.login === 'string'); } catch (e) { AUTH.accounts = AUTH.accounts || []; } return AUTH.accounts; }
 function accAll() {
   const l = clone(AUTH.accounts || []);
   if (!l.some(a => a.role === 'coordination' && a.active !== false)) l.unshift(isDemo() ? { ...clone(BOOT_ADMIN), name: 'Super administrateur (démonstration)', salt: '', hash: '' } : clone(BOOT_ADMIN));
@@ -127,7 +127,10 @@ async function accResetPw(id) {
 
 /* ---------- Session (onglet courant) et verrouillage automatique ---------- */
 const SESS_KEY = 'astraluz:sess';
-function sessSave() { try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ id: AUTH.acct.id, k: AUTH.mode, t: Date.now() })); } catch (e) { } }
+/* Session signée : l'empreinte du compte entre dans la signature, une session forgée à la main est rejetée */
+async function sessSig(id, k, t, n) { const a = (AUTH.accounts || []).find(x => x.id === id) || (id === BOOT_ADMIN.id ? BOOT_ADMIN : null); return sha256(['astraluz-sess', id, k, t, n, a ? a.hash : ''].join('|')); }
+async function sessSave() { try { const id = AUTH.acct.id, k = AUTH.mode, t = Date.now(), n = randHex(12); sessionStorage.setItem(SESS_KEY, JSON.stringify({ id, k, t, n, sig: await sessSig(id, k, t, n) })); } catch (e) { } }
+async function sessValid(ss) { try { return !!ss && !!ss.sig && ctEq(ss.sig, await sessSig(ss.id, ss.k, ss.t, ss.n)); } catch (e) { return false; } }
 function sessGet() { try { return JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; } }
 function sessClear() { try { sessionStorage.removeItem(SESS_KEY); } catch (e) { } }
 let lastAct = Date.now();
@@ -140,7 +143,7 @@ setInterval(() => {
 function logout(msg) {
   sessClear(); if (msg) lsSet('gatemsg', msg);
   if (AUTH.acct && !isDemo()) audit('Déconnexion', AUTH.acct.name || '');
-  AUTH.acct = null;
+  flushAudience(); AUTH.acct = null;
   setTimeout(async () => { if (S.mode === 'cloud' && CLOUD.auth) { try { await CLOUD.auth.signOut(); } catch (e) { } } location.hash = ''; location.reload(); }, 150);
 }
 /* Limitation des essais : 5 échecs puis attente croissante */
@@ -166,6 +169,7 @@ function renderGate(msg) {
         ${msg ? `<div class="callout warn small">${esc(msg)}</div>` : ''}
         <label class="f">${cloud ? 'Adresse e-mail' : 'Identifiant'}<input class="in" id="lg-id" ${cloud ? 'type="email"' : ''} autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="${cloud ? 'prenom.nom@exemple.cm' : 'superadmin, prefet.2nde…'}"></label>
         <label class="f">Mot de passe<span class="pw-wrap"><input class="in" id="lg-pw" type="password" autocomplete="current-password" required><button type="button" class="btn ghost sm" id="lg-eye" aria-label="Afficher le mot de passe">${ic('eye')}</button></span></label>
+        <div class="hp" aria-hidden="true"><label>Site web<input id="lg-web" name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="small" id="lg-err" role="alert" style="color:var(--bad);min-height:1.2em"></p>
         <button class="btn primary" id="lg-go" type="submit" style="justify-content:center">${ic('unlock')}Se connecter</button>
         <div class="row between small"><button type="button" class="btn ghost sm" id="lg-forgot">Mot de passe oublié</button>${cloud ? '<button type="button" class="btn ghost sm" id="lg-first" hidden>Première mise en service</button>' : ''}</div>
@@ -174,18 +178,21 @@ function renderGate(msg) {
       <div class="panel stack gate-card">
         <div><div class="eyebrow">Accès libre</div><h2>Démonstration</h2></div>
         <p class="small">Environ 1 500 élèves fictifs répartis dans les 29 classes, des épreuves planifiées, composées et désanonymisées. Rien n’est écrit dans la base réelle.</p>
-        <button class="btn gold" type="button" id="lg-demo" style="justify-content:center">${ic('star')}Explorer avec des données fictives</button>
+        <button class="btn" type="button" id="lg-demo" style="justify-content:center">${ic('star')}Explorer avec des données fictives</button>
         <div class="gate-locks">${LEVELS.map(l => `<button type="button" class="gate-lock" data-lk="${l.id}">${ic('lock')}<span><b>${l.pref}</b><small>${esc(classesOfDefault(l.id))}</small></span></button>`).join('')}<button type="button" class="gate-lock" data-lk="all">${ic('lock')}<span><b>Coordination du second cycle</b><small>Super administrateur</small></span></button></div>
       </div>
     </div>${gateFoot()}</div>`;
-  drawSky(); setTitle();
+  drawSky(); setTitle(); trackView('acces');
   const err = m => { $('#lg-err').textContent = m || ''; };
   $('#lg-eye').onclick = () => { const i = $('#lg-pw'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $$('[data-lk]').forEach(b => b.onclick = () => { err(b.dataset.lk === 'all' ? 'Connectez-vous avec le compte du super administrateur.' : `Connectez-vous avec le compte du préfet adjoint de ${levelById(b.dataset.lk).nom}.`); $('#lg-id').focus(); });
   $('#lg-demo').onclick = () => switchMode('demo');
   $('#lg-forgot').onclick = () => forgotDialog();
+  const shownAt = Date.now();
   $('#lg-form').onsubmit = async ev => {
     ev.preventDefault(); err('');
+    /* Anti-robot : champ piège invisible et envoi trop rapide */
+    if ($('#lg-web').value || Date.now() - shownAt < 700) { lgFail(); await sleep(900); return err('Identifiant ou mot de passe incorrect.'); }
     const w = lgWait(); if (w) return err(`Trop d’essais. Patientez ${Math.ceil(w / 60)} minute(s).`);
     const login = $('#lg-id').value.trim(), pw = $('#lg-pw').value; const btn = $('#lg-go'); btn.disabled = true;
     try {
@@ -193,7 +200,7 @@ function renderGate(msg) {
       await accLoad();
       const a = accAll().find(x => norm(x.login) === norm(login));
       const h = await pbkdf2(pw, a?.salt || '00000000000000000000000000000000', a?.iter || PW_ITER);
-      if (!a || !a.hash || h !== a.hash) { lgFail(); btn.disabled = false; return err('Identifiant ou mot de passe incorrect.'); }
+      if (!a || !a.hash || !ctEq(h, a.hash)) { lgFail(); btn.disabled = false; return err('Identifiant ou mot de passe incorrect.'); }
       if (a.active === false) { btn.disabled = false; return err('Ce compte est désactivé. Adressez-vous au super administrateur.'); }
       lgOk(); await enterSession(a);
     } catch (e) { lgFail(); err(S.mode === 'cloud' ? fbErr(e) : (e.message || String(e))); btn.disabled = false; }
@@ -205,7 +212,7 @@ const classesOfDefault = lv => (DEFAULT_CLASSES.filter(d => d[0] === lv).flatMap
 function forgotDialog() {
   if (S.mode === 'cloud') {
     openModal({ title: 'Mot de passe oublié', body: `<p class="small">Saisissez l’adresse e-mail de votre compte : un lien de réinitialisation vous sera envoyé.</p><label class="f">Adresse e-mail<input class="in" id="fg-mail" type="email"></label>`,
-      actions: [{ label: 'Annuler' }, { label: 'Envoyer le lien', cls: 'primary', onClick: async () => { try { await CLOUD.auth.sendPasswordResetEmail($('#fg-mail').value.trim()); toast('Lien envoyé. Pensez aux courriers indésirables.', 'ok'); } catch (e) { toast(fbErr(e), 'bad'); return false; } } }] });
+      actions: [{ label: 'Annuler' }, { label: 'Envoyer le lien', cls: 'primary', onClick: async () => { const last = lsGet('resetAt', 0); if (Date.now() - last < 60000) { toast('Un lien vient d’être demandé : patientez une minute.', 'bad'); return false; } if (!/^\S+@\S+\.\S+$/.test($('#fg-mail').value.trim())) { toast('Adresse e-mail invalide.', 'bad'); return false; } lsSet('resetAt', Date.now()); try { await CLOUD.auth.sendPasswordResetEmail($('#fg-mail').value.trim()); toast('Lien envoyé. Pensez aux courriers indésirables.', 'ok'); } catch (e) { toast(fbErr(e), 'bad'); return false; } } }] });
     return;
   }
   openModal({ title: 'Mot de passe oublié', body: `<div class="callout info small">Préfet adjoint ou secrétariat : demandez au super administrateur de réinitialiser votre mot de passe. Il vous remettra une nouvelle fiche d’accès.</div>
@@ -217,7 +224,7 @@ function forgotDialog() {
       if (lgWait()) return e('Trop d’essais. Patientez quelques minutes.');
       await accLoad(); const a = accAll().find(x => norm(x.login) === norm($('#fg-id', m).value));
       const code = $('#fg-code', m).value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
-      if (!a || a.role !== 'coordination' || !a.rhash || await pbkdf2(code, a.rsalt, 50000) !== a.rhash) { lgFail(); return e('Identifiant ou code de secours incorrect.'); }
+      if (!a || a.role !== 'coordination' || !a.rhash || !ctEq(await pbkdf2(code, a.rsalt, 50000), a.rhash)) { lgFail(); return e('Identifiant ou code de secours incorrect.'); }
       const p1 = $('#fg-p1', m).value; if (p1 !== $('#fg-p2', m).value) return e('Les deux mots de passe diffèrent.');
       const pb = pwProblem(p1, a.login); if (pb) return e(pb);
       await setPassword(a, p1); a.mustChange = false; const rc = genRecovery(); a.rsalt = randHex(16); a.rhash = await pbkdf2(rc, a.rsalt, 50000);
@@ -262,7 +269,7 @@ async function openRealData() {
   if (!S.ui.sit) S.ui.sit = S.settings.sitCourante || 1;
   if (isAdmin() && S.migrated && canWrite()) { await saveSettings(); audit('Mise à jour 2.2', `${S.settings.coordoTitre} : ${S.settings.coordo}`); S.migrated = false; }
   if (S.mode !== 'cloud') { await accLoad(); const st = AUTH.accounts.find(x => x.id === a.id); if (st) { st.lastLogin = Date.now(); accSave().catch(() => { }); } }
-  audit('Connexion', `${a.name || a.login} (${ROLES[a.role] || a.role})`);
+  audit('Connexion', `${a.name || a.login} (${ROLES[a.role] || a.role})`); trackSession();
   const h = (location.hash || '').replace('#', '');
   if (!h || h === 'accueil') { S.ui.view = isAdmin() ? 'accueil' : 'tableau'; if (!isAdmin()) location.hash = 'tableau'; }
   route();
@@ -293,7 +300,7 @@ function forcePwChange(a) {
           await CLOUD.user.updatePassword(p1); await CLOUD.db.doc('users/' + CLOUD.user.uid).set({ mustChange: false, pwAt: Date.now() }, { merge: true });
           a.mustChange = false; if (CLOUD.profile) CLOUD.profile.mustChange = false; res(true); return;
         }
-        if (await pbkdf2(p1, a.salt, a.iter || PW_ITER) === a.hash) return e('Choisissez un mot de passe différent du mot de passe provisoire.');
+        if (ctEq(await pbkdf2(p1, a.salt, a.iter || PW_ITER), a.hash)) return e('Choisissez un mot de passe différent du mot de passe provisoire.');
         await accLoad(); const cur = accAll().find(x => x.id === a.id) || a;
         await setPassword(cur, p1); cur.mustChange = false;
         let rc = null; if (cur.role === 'coordination' && !cur.rhash) { rc = genRecovery(); cur.rsalt = randHex(16); cur.rhash = await pbkdf2(rc, cur.rsalt, 50000); }
@@ -330,7 +337,7 @@ function confirmIdentity(reason) {
         const pw = $('#ci-pw', m).value; let ok = false;
         try {
           if (S.mode === 'cloud') { const cred = window.firebase.auth.EmailAuthProvider.credential(CLOUD.user.email, pw); await CLOUD.user.reauthenticateWithCredential(cred); ok = true; }
-          else { await accLoad(); const a = accAll().find(x => x.id === AUTH.acct.id); ok = !!a && await pbkdf2(pw, a.salt, a.iter || PW_ITER) === a.hash; }
+          else { await accLoad(); const a = accAll().find(x => x.id === AUTH.acct.id); ok = !!a && ctEq(await pbkdf2(pw, a.salt, a.iter || PW_ITER), a.hash); }
         } catch (e) { ok = false; }
         if (!ok) { $('#ci-err', m).textContent = 'Mot de passe incorrect.'; return false; }
         fin(true); c();
@@ -356,7 +363,7 @@ function changePwDialog() {
       const pb = pwProblem(p1, a.login); if (pb) return e(pb);
       try {
         if (S.mode === 'cloud') { await CLOUD.user.reauthenticateWithCredential(window.firebase.auth.EmailAuthProvider.credential(CLOUD.user.email, p0)); await CLOUD.user.updatePassword(p1); }
-        else { await accLoad(); const cur = accAll().find(x => x.id === a.id); if (!cur || await pbkdf2(p0, cur.salt, cur.iter || PW_ITER) !== cur.hash) return e('Mot de passe actuel incorrect.'); await setPassword(cur, p1); cur.mustChange = false; accPut(cur); await accSave(); AUTH.acct = cur; }
+        else { await accLoad(); const cur = accAll().find(x => x.id === a.id); if (!cur || !ctEq(await pbkdf2(p0, cur.salt, cur.iter || PW_ITER), cur.hash)) return e('Mot de passe actuel incorrect.'); await setPassword(cur, p1); cur.mustChange = false; accPut(cur); await accSave(); AUTH.acct = cur; }
         audit('Sécurité', `${a.name} : mot de passe modifié`); toast('Mot de passe modifié.', 'ok'); close();
       } catch (x) { return e(S.mode === 'cloud' ? fbErr(x) : x.message); }
     } }] });

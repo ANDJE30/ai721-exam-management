@@ -31,7 +31,7 @@ async function boot() {
   try { const st = await AUTH.store.get('cfg/settings'); if (st) { S.settings = deepMerge(clone(DEFAULT_SETTINGS), st); migrateSettings(S.settings); if (!S.settings.logo) S.settings.logo = DEFAULT_LOGO; } } catch (e) { }
   await accLoad();
   const ss = sessGet();
-  if (ss && ss.k === AUTH.mode && Date.now() - ss.t < IDLE_MS) { const a = accAll().find(x => x.id === ss.id && x.active !== false && !x.mustChange && x.hash); if (a) { AUTH.acct = a; await openRealData(); return; } }
+  if (ss && ss.k === AUTH.mode && Date.now() - ss.t < IDLE_MS && await sessValid(ss)) { const a = accAll().find(x => x.id === ss.id && x.active !== false && !x.mustChange && x.hash); if (a) { AUTH.acct = a; await openRealData(); return; } }
   const msg = lsGet('gatemsg', ''); lsSet('gatemsg', '');
   renderGate(msg);
 }
@@ -52,9 +52,9 @@ function registerSW() {
 }
 function subscribeShared() {
   const st = S.store;
-  st.subscribe('classes', docs => { if (S.store !== st) return; S.classes = {}; docs.forEach(d => S.classes[d.id] = clone(d.data)); rerender(); });
-  st.subscribe('evals', docs => { if (S.store !== st) return; const next = {}; docs.forEach(d => next[d.id] = clone(d.data)); S.evals = next; rerender(); });
-  st.subscribe('cfg', docs => { if (S.store !== st) return; docs.forEach(d => { const v = clone(d.data); if (d.id === 'settings') { S.settings = deepMerge(clone(DEFAULT_SETTINGS), v); migrateSettings(S.settings); if (!S.settings.logo) S.settings.logo = DEFAULT_LOGO; } if (d.id === 'subjects') S.subjects = v.list || []; if (d.id === 'teachers') S.teachers = v.list || []; if (d.id === 'rooms') S.rooms = v.list || []; if (d.id === 'security') S.security = v; if (d.id === 'accounts' && S.mode !== 'cloud') { AUTH.accounts = v.list || []; const me = AUTH.accounts.find(x => x.id === AUTH.acct?.id); if (AUTH.acct && !isDemo() && me && me.active === false) logout('Votre compte a été désactivé par le super administrateur.'); } }); if (docs.some(d => d.id === 'settings')) S.initialized = true; rerender(); });
+  st.subscribe('classes', docs => { if (S.store !== st) return; S.classes = {}; docs.forEach(d => { if (!UNSAFE_KEYS.has(d.id)) S.classes[d.id] = sanitizeDeep(d.data); }); rerender(); });
+  st.subscribe('evals', docs => { if (S.store !== st) return; const next = {}; docs.forEach(d => { if (!UNSAFE_KEYS.has(d.id)) next[d.id] = sanitizeDeep(d.data); }); S.evals = next; rerender(); });
+  st.subscribe('cfg', docs => { if (S.store !== st) return; docs.forEach(d => { const v = sanitizeDeep(d.data); if (d.id === 'settings') { S.settings = deepMerge(clone(DEFAULT_SETTINGS), v); migrateSettings(S.settings); if (!S.settings.logo) S.settings.logo = DEFAULT_LOGO; } if (d.id === 'subjects') S.subjects = v.list || []; if (d.id === 'teachers') S.teachers = v.list || []; if (d.id === 'rooms') S.rooms = v.list || []; if (d.id === 'security') S.security = v; if (d.id === 'accounts' && S.mode !== 'cloud') { AUTH.accounts = v.list || []; const me = AUTH.accounts.find(x => x.id === AUTH.acct?.id); if (AUTH.acct && !isDemo() && me && me.active === false) logout('Votre compte a été désactivé par le super administrateur.'); } }); if (docs.some(d => d.id === 'settings')) S.initialized = true; rerender(); });
 }
 /* Ne pas redessiner sous les doigts de l'utilisateur pendant une saisie */
 document.addEventListener('focusin', ev => { S.ui.busyForm = !!ev.target.closest('.scan-zone, .modal, #sv-body, form, #mt-body'); });

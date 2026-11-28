@@ -1,4 +1,4 @@
-// Cahier des charges AI721_ASTRA_LUZ_2.0, version 2.2, gabarit AI721
+// Cahier des charges AI721_ASTRA_LUZ_2.0, version 2.3, gabarit AI721
 const L = require('./lib2');
 const { P, H1, H2, H3, UL, OL, table, note, fig, cover, tocBlock, signatureBlock, build, CONTENT } = L;
 const subjects = require('./subjects.json').list;
@@ -18,10 +18,10 @@ const body = [
       ['Commanditaire', 'ABBÉ NKODO MANGA, Principal et Préfet du second cycle'],
       ['Éditeur', 'AI721 TECH STUFF'],
       ['Document', 'Cahier des charges (spécifications fonctionnelles, techniques et conception UML)'],
-      ['Version', '2.2'],
-      ['Date', '27/11/2026'],
-      ['Statut', 'Soumis à validation ; version 2.2 publiée à la même adresse que les précédentes'],
-      ['Historique', "1.0 : claude.ai, code PIN. 2.0 : GitHub Pages, Firebase, application installable. 2.1 : comptes, préfectures cloisonnées, synthèse des notes. 2.2 : pages de confidentialité et de conditions, consentement au stockage, HTTPS forcé, politique de sécurité du contenu, référencement."],
+      ['Version', '2.3'],
+      ['Date', '28/11/2026'],
+      ['Statut', 'Soumis à validation ; version 2.3 publiée à la même adresse que les précédentes'],
+      ['Historique', "1.0 : claude.ai, code PIN. 2.0 : GitHub Pages, Firebase, application installable. 2.1 : comptes, préfectures cloisonnées, synthèse des notes. 2.2 : pages légales, consentement, HTTPS forcé, référencement. 2.3 : failles des bibliothèques corrigées, accessibilité, vitesse, page 404, formulaires, anti-spam, mesure d'audience."],
       ['Accès', `${SITE} (GitHub Pages, chapitre 10) ; variante ${RENDER} ; version claude.ai sur invitation ; dépôt github.com/ANDJE30/ai721-exam-management`],
       ['Destinataires', "Chef d'établissement, Principal et Préfet du second cycle, préfets adjoints de Seconde, de Première et de Terminale, secrétariat des évaluations"],
       ['Rédaction', 'Coordination d\'informatique du second cycle (AI721)']
@@ -45,6 +45,7 @@ const body = [
   P('Chaque copie doit recevoir un numéro anonyme, partir chez le correcteur, revenir avec une note et retrouver son auteur sans erreur. La version 1.0, publiée sur claude.ai, a montré que le circuit tient en une seule application. La version 2.0 la rend autonome : site web public gratuit, base de données du collège, comptes personnels.'),
   P("La version 2.1 répond à la demande d'ABBÉ NKODO MANGA, Principal et Préfet du second cycle, qui coordonne le second cycle. Les interfaces des préfectures se ferment à toute personne sans compte ; seul le super administrateur distribue les accès, et chaque préfet adjoint ne voit que son niveau. La démonstration reste ouverte pour la formation. À la fin d'une situation, chaque préfecture sort en PDF et en Excel la synthèse des notes de ses classes."),
   P("La version 2.2 prépare la diffusion du lien : politique de confidentialité et conditions générales d'utilisation, bandeau d'information sur le stockage, HTTPS forcé, politique de sécurité du contenu, contrôle des secrets avant chaque publication, titres et descriptions, image d'aperçu pour les réseaux sociaux, favicon, sitemap et robots.txt, textes alternatifs et images compressées."),
+  P("La version 2.3 répond à la seconde liste de publication, points 11 à 20, et à une consigne : bloquer toutes les failles. Un audit des bibliothèques a révélé une vulnérabilité critique (jsPDF) et trois élevées ; toutes sont corrigées dans le code envoyé au navigateur. S'y ajoutent la neutralisation des données saisies ou importées, des règles serveur resserrées, la mesure de la vitesse et du contraste, une page 404, la validation des formulaires, une protection anti-spam et une mesure d'audience anonyme."),
   note('La demande initiale nomme « PTI » la classe scientifique solo de Seconde, comme celle de Première. Pour éviter deux classes homonymes, l\'application l\'appelle 2TI. Le nom se change en une minute si la préfecture de Seconde en utilise un autre.', 'warn'),
   H2('1.2 Problématique'),
   UL([
@@ -67,6 +68,8 @@ const body = [
     ['Contrôler la levée d\'anonymat', "Levée réservée au super administrateur et aux préfets adjoints qu'il habilite, mot de passe redemandé, refus du serveur pour tout autre compte, procès-verbal imprimable"],
     ['Fermer les préfectures', "Sans compte, seule la démonstration s'ouvre ; un préfet adjoint ne lit et ne modifie que sa préfecture"],
     ['Diffuser le lien sans risque', "Les onze points de la liste de publication couverts : pages légales, consentement, HTTPS, aucun secret côté navigateur, référencement, aperçu social, accessibilité des images"],
+    ['Bloquer les failles connues', "Aucune vulnérabilité critique ni élevée dans le code livré au navigateur (npm audit du 28/11/2026) ; injections de code neutralisées"],
+    ['Charger vite, pour tous', "Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100, SEO 100 ; aucune violation WCAG 2.2 AA relevée par axe-core"],
     ['Repérer les difficultés', "Synthèse par classe en un PDF et un classeur Excel : moyenne, taux de réussite de la classe et par matière, matières sous 50 %"],
     ['Partager entre postes', 'Une note saisie sur un poste apparaît sur les autres en quelques secondes'],
     ['Travailler hors connexion', 'Application installable ; écritures mises en file et envoyées au retour du réseau'],
@@ -184,6 +187,20 @@ const body = [
     ['EF-62', "Texte alternatif : logos, codes-barres (« Code-barres 1 03 02 12 047 73 »), graphiques (valeurs décrites) et image d'aperçu ; images décoratives ignorées par les lecteurs d'écran.", 'P1'],
     ['EF-63', "Images compressées : JPEG progressif, PNG optimisés sans perte, polices WOFF2 ; image d'aperçu de 66 Kio.", 'P2']
   ], [.09, .81, .10], 'Exigences de publication'),
+  H2('3.11 Qualité, accessibilité et mesure d\'audience'),
+  P("Ces exigences reprennent les points 11 à 20 de la seconde liste de publication."),
+  T(['Réf.', 'Exigence', 'Prio.'], [
+    ['EF-64', "Images compressées : JPEG progressifs, PNG optimisés sans perte, icône d'en-tête adaptée aux écrans à haute densité.", 'P2'],
+    ['EF-65', "Vitesse de chargement vérifiée à chaque version (Lighthouse, profil mobile, réseau ralenti) : score de performance de 90 au moins ; code minifié, scripts différés, bibliothèques lourdes chargées au premier besoin.", 'P1'],
+    ['EF-66', "Contraste conforme aux WCAG 2.2 niveau AA (4,5:1 pour le texte courant) dans les thèmes clair et sombre, vérifié par axe-core sur chaque écran.", 'P1'],
+    ['EF-67', "Site adapté au mobile dès 320 pixels de large : aucun défilement horizontal, cibles tactiles d'au moins 24 pixels, tableaux larges défilant dans leur cadre et accessibles au clavier.", 'P1'],
+    ['EF-68', "Page 404 personnalisée : explication, lien vers l'application et vers les pages d'information, quelle que soit la profondeur de l'adresse demandée.", 'P2'],
+    ['EF-69', "Liens cassés : la construction vérifie chaque lien interne des pages, du manifeste et du sitemap, et bloque la publication au moindre lien cassé.", 'P1'],
+    ['EF-70', "Validation des formulaires (élève, enseignant, salle, matière, évaluation, paramètres, comptes) : champs obligatoires, formats, plages de valeurs, doublons ; message sous le champ fautif, annoncé aux lecteurs d'écran.", 'P1'],
+    ['EF-71', "Protection anti-spam des formulaires publics : champ piège invisible, délai minimal avant envoi, limitation des essais de connexion et des liens de réinitialisation (un par minute).", 'P1'],
+    ['EF-72', "Mesure d'audience, avec accord : compteurs internes anonymes (sessions et écrans par jour, par préfecture et par rôle) consultés par le super administrateur ; GoatCounter, sans cookie, en option pour le site public.", 'P2'],
+    ['EF-73', "Un seul appel à l'action clair par écran d'entrée : sur la page d'accès, « Se connecter » ; la démonstration reste disponible en bouton secondaire.", 'P1']
+  ], [.09, .81, .10], 'Exigences de qualité et d\'audience'),
 
   H1('4. Règles de gestion'),
   T(['Réf.', 'Règle'], [
@@ -206,7 +223,9 @@ const body = [
     ['RG-17', "Taux de réussite d'une classe ou d'une matière : part des élèves dont la moyenne atteint le seuil de réussite (10/20 par défaut)."],
     ['RG-18', "Matière à problème : matière dont le taux de réussite dans la classe est inférieur à 50 % (seuil réglable de 5 à 95 %)."],
     ['RG-19', "Mot de passe : dix caractères au moins, lettres et chiffres, sans l'identifiant. Le mot de passe provisoire d'une fiche d'accès ne sert qu'à la première connexion."],
-    ['RG-20', "Sans accord explicite, l'application ne mémorise ni la dernière préfecture ni la dernière situation consultées ; un refus efface ce qui avait été mémorisé."]
+    ['RG-20', "Sans accord explicite, l'application ne mémorise ni la dernière préfecture ni la dernière situation consultées ; un refus efface ce qui avait été mémorisé."],
+    ['RG-21', "La mesure d'audience n'enregistre que des totaux par jour, sans nom ni identifiant de personne, et seulement après accord ; un nouvel usage du stockage redemande l'accord."],
+    ['RG-22', "Toute donnée écrite ou lue est neutralisée : chevrons remplacés, caractères de contrôle retirés, longueur bornée ; un fichier importé dépasse au plus 10 Mo, 60 Mo une fois décompressé, 20 000 lignes et 200 colonnes."]
   ], [.10, .90], 'Règles de gestion'),
 
   H1('5. Exigences non fonctionnelles'),
@@ -223,14 +242,32 @@ const body = [
     "Contrôle automatique des secrets à chaque construction : la publication s'arrête si une clé privée ou un jeton apparaît dans les fichiers produits."
   ]),
   note("En base locale, le verrouillage protège l'interface. Les données restent dans le navigateur du poste : une personne qui dispose de la session Windows et des outils de développement du navigateur pourrait les lire. Pour travailler à plusieurs postes, et pour que le serveur lui-même refuse les accès, la base en ligne Firebase reste la configuration de référence.", 'warn'),
-  H2('5.2 Performance et disponibilité'),
-  P('Le site est servi par le réseau de diffusion de GitHub. Les éditions PDF et Excel sont calculées sur le poste : la liste de 485 élèves d\'un niveau sort sans aller-retour avec un serveur. Les bibliothèques lourdes (PDF, Excel, Firebase) ne se chargent qu\'au premier besoin.'),
+  H2('5.2 Audit de sécurité de la version 2.3'),
+  P("Le 28 novembre 2026, npm audit a passé en revue les bibliothèques embarquées. Le tableau donne chaque avis et sa correction."),
+  table(['Bibliothèque', 'Avis', 'Correction'], [
+    ['jsPDF 2.5.1', 'Critique : injections dans le PDF (AcroForm, addJS), dénis de service (images BMP, GIF, PNG), expression régulière vulnérable', 'jsPDF 4.2.1'],
+    ['jsPDF-AutoTable 3.8.2', 'Élevé (dépend des versions vulnérables de jsPDF)', 'jsPDF-AutoTable 5.0.9'],
+    ['SheetJS 0.18.5', "Élevé : pollution de prototype à la lecture d'un fichier piégé, expression régulière vulnérable ; correctif absent du registre npm", "Remplacé par un module interne (lecture XLSX, ODS, CSV ; écriture XLSX) et fflate 0.8.3"],
+    ['Firebase 10.12.2', 'Élevé et modéré, dans des dépendances côté serveur (undici, grpc-js)', "Firebase 13.4.0 ; un avis subsiste sur grpc-js, bibliothèque serveur absente des fichiers envoyés au navigateur"]
+  ], [W(.22), W(.48), W(.30)], { firstBold: true, size: 18, caption: 'Vulnérabilités relevées et corrigées' }),
+  UL([
+    "Neutralisation de toutes les données à l'écriture, à la lecture et à l'import ; les clés [[__proto__]], [[constructor]] et [[prototype]] sont écartées.",
+    "Sessions signées avec l'empreinte du compte : une session fabriquée à la main est rejetée ; empreintes comparées en temps constant.",
+    "Anti-clickjacking : la page refuse de s'afficher dans le cadre d'un autre site.",
+    "Version hors ligne : politique de sécurité par empreintes, seuls ses propres scripts s'exécutent. Version claude.ai : bibliothèques embarquées, plus aucun réseau de diffusion tiers.",
+    "Règles Firestore resserrées : champs modifiables limités pour chaque compte, niveaux validés, catalogue des matières réservé au super administrateur, journal et statistiques encadrés.",
+    "Sauvegardes vérifiées avant restauration (structure, tailles, rôles) ; fichiers importés limités et protégés contre les bombes de décompression."
+  ]),
+  note("Deux limites tiennent à l'hébergement gratuit. GitHub Pages n'autorise pas les en-têtes HTTP de sécurité (HSTS, frame-ancestors) : la politique de sécurité est donc posée dans la page et la protection anti-cadre est assurée par le code ; la variante Render, elle, envoie ces en-têtes. En base locale, une personne qui dispose de la session Windows et des outils du navigateur peut lire les données : la base Firebase reste la configuration de référence.", 'warn'),
+  H2('5.3 Performance et disponibilité'),
+  P('Le site est servi par le réseau de diffusion de GitHub. Les éditions PDF et Excel sont calculées sur le poste : la liste de 485 élèves d\'un niveau sort sans aller-retour avec un serveur. Les bibliothèques lourdes (PDF, compression, Firebase) ne se chargent qu\'au premier besoin.'),
+  P("Mesure Lighthouse 12.3 du 28 novembre 2026, profil mobile et réseau ralenti, sur une copie du site servie compressée : page d'accès à 97 en performance (premier affichage en 1,5 s, plus grand élément en 2,5 s, aucun blocage), 100 en accessibilité, en bonnes pratiques et en référencement ; page de confidentialité à 99, 100, 100 et 100. Le code est minifié et ses scripts différés."),
   P('Après une première visite, le service worker garde l\'application sur le poste : elle s\'ouvre sans réseau. Firestore conserve une copie locale des données et met les écritures en file pendant une coupure ; elles partent au retour de la connexion.'),
-  H2('5.3 Ergonomie et accessibilité'),
-  UL(['Interface en français, typographie française, thème clair ou sombre selon l\'appareil.', 'Utilisable sur ordinateur, tablette et téléphone, sans défilement horizontal.', 'Installable comme une application (icône sur le bureau ou l\'écran d\'accueil).', 'Saisie entièrement au clavier et à la douchette ; touche Entrée pour valider, Échap pour annuler.']),
-  H2('5.4 Compatibilité'),
+  H2('5.4 Ergonomie et accessibilité'),
+  UL(['Interface en français, typographie française, thème clair ou sombre selon l\'appareil ; contraste conforme aux WCAG 2.2 AA dans les deux thèmes (axe-core, aucune violation sur 11 écrans).', 'Zones défilantes atteignables au clavier, barres de progression nommées pour les lecteurs d\'écran.', 'Utilisable sur ordinateur, tablette et téléphone, sans défilement horizontal.', 'Installable comme une application (icône sur le bureau ou l\'écran d\'accueil).', 'Saisie entièrement au clavier et à la douchette ; touche Entrée pour valider, Échap pour annuler.']),
+  H2('5.5 Compatibilité'),
   P('Versions récentes de Chrome, Edge, Firefox et Safari. Douchettes 1D USB ou sans fil en émulation clavier ; une douchette restée en QWERTY sur un clavier AZERTY est reconnue. Fichiers produits : PDF, Excel (.xlsx), JSON.'),
-  H2('5.5 Maintenabilité et extensibilité'),
+  H2('5.6 Maintenabilité et extensibilité'),
   P('Le code tient en une quinzaine de fichiers sources sans dépendance à un serveur propre. Un script de construction produit trois versions du même code : site web, version claude.ai et fichier hors ligne. Le stockage passe par une interface unique (lecture, écriture, fusion, liste, abonnement), ce qui a permis d\'ajouter Firebase sans toucher aux écrans.'),
   table(['Élément', 'Limite de la version 2.1'], [
     ['Élèves par épreuve', '999 (numéro de table sur 3 chiffres)'], ['Classes par niveau', '99 (rang sur 2 chiffres)'], ['Matières au catalogue', '99 (code sur 2 chiffres)'],
@@ -262,10 +299,10 @@ const body = [
   H1('7. Architecture technique et choix technologiques'),
   table(['Couche', 'Technologie', 'Rôle'], [
     ['Interface', 'HTML, CSS, JavaScript sans cadriciel', 'Écrans, navigation, thèmes, PWA'],
-    ['Éditions', 'jsPDF 2.5.1, jsPDF-AutoTable 3.8.2', 'PDF générés sur le poste'],
+    ['Éditions', 'jsPDF 4.2.1, jsPDF-AutoTable 5.0.9', 'PDF générés sur le poste'],
     ['Codes-barres', 'JsBarcode 3.11.6 (Code 128 jeu C)', 'Codes à l\'écran et barres vectorielles des PDF'],
-    ['Tableurs', 'SheetJS 0.18.5', 'Imports et exports Excel, CSV, ODS'],
-    ['Base en ligne', 'Firebase 10.12.2 : Authentication et Cloud Firestore', 'Comptes, données partagées, temps réel, cache hors connexion'],
+    ['Tableurs', 'Module interne et fflate 0.8.3', 'Lecture XLSX, ODS et CSV ; écriture XLSX sans formule'],
+    ['Base en ligne', 'Firebase 13.4.0 : Authentication et Cloud Firestore', 'Comptes, données partagées, temps réel, cache hors connexion'],
     ['Base locale', 'IndexedDB du navigateur', 'Version hors ligne, démonstration, poste non connecté'],
     ['Publication', 'Pages HTML autonomes, sitemap.xml, robots.txt, Open Graph, CSP', "Confidentialité, conditions, référencement, aperçu social, sécurité du navigateur"],
     ['Sécurité', 'Web Crypto (PBKDF2-SHA-256), Firebase Authentication, règles Firestore', "Empreintes des mots de passe, comptes, cloisonnement des préfectures"],
@@ -278,12 +315,14 @@ const body = [
     ['[[src/js/00-core.js]]', 'Constantes, structure 2026-2027, stockage local, état, journal, jeu de démonstration'],
     ['[[src/js/10-model.js]]', 'Évaluations, répartition, codes-barres, statistiques, contrôles de cohérence'],
     ['[[src/js/20-pdf.js]]', 'Toutes les éditions PDF et leurs en-têtes'],
-    ['[[src/js/30-ui.js]]', 'Icônes, fenêtres, notifications, graphiques, lecture et écriture Excel'],
+    ['[[src/js/30-ui.js]]', 'Icônes, fenêtres, notifications, graphiques, validation des formulaires'],
+    ['[[src/js/31-tableur.js]]', 'Lecture XLSX, ODS, CSV et écriture XLSX, avec garde-fous'],
     ['[[src/js/40-shell.js]] à [[45-analyse.js]]', 'Accueil, navigation, tableau de bord, référentiels, planning, épreuves, analyse, paramètres'],
     ['[[src/js/46-cloud.js]]', 'Base en ligne Firebase, requêtes limitées à la préfecture du compte'],
     ['[[src/js/47-acces.js]]', "Page d'accès, comptes, sessions, droits, fiches d'accès et code de secours"],
     ['[[src/js/48-synthese.js]]', 'Synthèse des notes par classe : calcul, écran, PDF, Excel'],
     ['[[src/js/49-legal.js]]', "Bandeau de consentement, pages d'information, titres des écrans"],
+    ['[[src/js/50-audience.js]]', "Mesure d'audience anonyme et écran du super administrateur"],
     ['[[src/legal/]]', 'Textes de la politique de confidentialité et des conditions générales'],
     ['[[src/js/90-boot.js]]', 'Démarrage, choix du stockage, synchronisation, service worker'],
     ['[[src/web/firestore.rules]]', 'Règles de sécurité par rôle et par niveau'],
@@ -319,7 +358,8 @@ const body = [
     ['users/{uid} : name, email, fonction, role, levels, canLift, mustChange, lastSeen', 'divers', "Base en ligne : compte, rôle, préfectures, habilitation à la levée, mot de passe provisoire, dernière connexion"],
     ['cfg/accounts : list', 'liste', "Base locale : id, login, name, role, levels, canLift, active, salt, hash, iter, mustChange, rsalt et rhash (code de secours), lastLogin"],
     ['cfg/owner : uid, at', 'divers', 'Propriétaire de la base en ligne (premier compte), écrit une seule fois'],
-    ['logs/{AAAAMMJJ} : entries', 'objet', 'at, who, login, uid, role, action, detail, level']
+    ['logs/{AAAAMMJJ} : entries', 'objet', 'at, who, login, uid, role, action, detail, level'],
+    ['stats/{AAAAMMJJ}', 'objet', "day, views, levels, roles, sessions, at : totaux du jour, sans identifiant de personne"]
   ], [W(.46), W(.12), W(.42)], { firstBold: true, caption: 'Comptes, propriétaire et journal' }),
 
   H1('9. Le code-barres d\'anonymat'),
@@ -362,7 +402,7 @@ const body = [
   P("Dans Settings › Pages, la case « Enforce HTTPS » reste cochée : GitHub renvoie alors toute adresse en http vers sa version chiffrée, avant même que le site ne le fasse. Les moteurs de recherche ne lisent un fichier robots.txt qu'à la racine d'un domaine : à l'adresse andje30.github.io/ai721-exam-management/, le sitemap se déclare donc dans Google Search Console. Sur Render, le site est à la racine et son robots.txt s'applique tel quel."),
 
   H1('11. Recette et assurance qualité'),
-  P("Les essais R-01 à R-18 ont été joués le 2 novembre 2026 sur la version 2.0 ; ceux dont l'écran a changé (R-08, R-11 à R-16) ont été rejoués le 27 novembre 2026. Les essais R-22 à R-39 datent du même jour : en base locale dans le navigateur Chromium, et sur les émulateurs officiels de Firebase avec les règles du chapitre 5. Ils ont été rejoués sur la version 2.2, conformes, avant les essais R-40 à R-51 propres à cette version."),
+  P("Les essais R-01 à R-18 ont été joués le 2 novembre 2026 sur la version 2.0 ; ceux dont l'écran a changé (R-08, R-11 à R-16) ont été rejoués le 27 novembre 2026. Les essais R-22 à R-39 datent du même jour : en base locale dans le navigateur Chromium, et sur les émulateurs officiels de Firebase avec les règles du chapitre 5. Ils ont été rejoués sur la version 2.2, conformes, avant les essais R-40 à R-51 propres à cette version. Le 28 novembre 2026, tous les essais automatisables ont été rejoués sur la version 2.3, suivis des essais R-52 à R-66."),
   table(['Réf.', 'Essai', 'Résultat attendu', 'Résultat'], [
     ['R-01', 'Import Excel de deux classes, une ligne à classe inconnue', 'Élèves bien répartis, ligne fautive écartée', 'Conforme'],
     ['R-02', 'Deux épreuves qui se chevauchent pour une classe', 'Création refusée, message explicite', 'Conforme'],
@@ -414,7 +454,22 @@ const body = [
     ['R-48', 'Texte alternatif des codes-barres et des graphiques', "Description lisible par un lecteur d'écran", 'Conforme'],
     ['R-49', "Bandeau et pages d'information sur téléphone", 'Aucun défilement horizontal ; liens du bas accessibles', 'Conforme (iPhone 13)'],
     ['R-50', "Sauvegarde portant l'ancienne fonction du coordonnateur", 'Principal et Préfet du second cycle', 'Conforme'],
-    ['R-51', 'HTTPS et aperçu du lien sur le site publié', 'Redirection HTTPS, carte d’aperçu affichée', 'À vérifier sur le site publié']
+    ['R-51', 'HTTPS et aperçu du lien sur le site publié', 'Redirection HTTPS, carte d’aperçu affichée', 'À vérifier sur le site publié'],
+    ['R-52', 'npm audit des bibliothèques embarquées', 'Aucun avis critique ou élevé côté navigateur', 'Conforme (avant : 1 critique, 3 élevés)'],
+    ['R-53', 'Noms piégés (balises img, svg, script) écrits dans la base, version claude.ai sans politique de sécurité', 'Affichés comme texte, aucun code exécuté', 'Conforme'],
+    ['R-54', 'Formulaires élève et salle avec valeurs fautives', 'Messages sous les champs, enregistrement refusé', 'Conforme'],
+    ['R-55', 'Import XLSX (openpyxl), ODS (LibreOffice), CSV avec point-virgule et guillemets', 'Lignes, dates et heures lues correctement', 'Conforme'],
+    ['R-56', 'Bombe de décompression, fichier .xls, en-tête « __proto__ »', 'Refusés ou neutralisés', 'Conforme'],
+    ['R-57', 'Classeur exporté rouvert dans openpyxl et LibreOffice', 'Lisible ; « =SOMME(…) » reste du texte', 'Conforme'],
+    ['R-58', 'axe-core, WCAG 2.2 AA, 11 écrans, thèmes clair et sombre', 'Aucune violation', 'Conforme (avant : contraste 4,41:1 du texte secondaire)'],
+    ['R-59', 'Lighthouse, profil mobile', 'Performance 90 au moins', 'Conforme (97, 100, 100, 100)'],
+    ['R-60', 'iPhone SE, Galaxy S8, Pixel 7, iPad Mini, 11 écrans chacun', 'Aucun débordement, cibles tactiles conformes', 'Conforme (44 contrôles)'],
+    ['R-61', 'Adresse inconnue à trois niveaux de profondeur', 'Page 404 personnalisée, liens justes', 'Conforme'],
+    ['R-62', 'Contrôle des liens internes à la construction', 'Aucun lien cassé', 'Conforme'],
+    ['R-63', 'Connexion avec le champ piège rempli', 'Refus sans indication', 'Conforme'],
+    ['R-64', 'Session modifiée à la main dans le navigateur', 'Rejetée au rechargement', 'Conforme'],
+    ['R-65', 'Mesure d’audience après accord', 'Totaux du jour enregistrés, écran du super administrateur', 'Conforme'],
+    ['R-66', 'Règles Firestore 2.3 : catalogue, profil, niveau inventé, journal, statistiques', '8 essais conformes au cadre prévu', 'Conforme (émulateur)']
   ], [W(.08), W(.36), W(.32), W(.24)], { firstBold: true, size: 18, caption: 'Cahier de recette' }),
 
   H1('12. Planning, livrables et maintenance'),
@@ -431,7 +486,7 @@ const body = [
   signatureBlock(['Le Principal et Préfet du second cycle', 'Les Préfets adjoints', 'Le Chef d\'établissement']),
 
   H1('13. Évolutions et extensions prévues'),
-  UL(['Bulletins individuels à partir des moyennes de la synthèse, ou export vers le logiciel de bulletins.', 'Double authentification des comptes de la base en ligne.', 'Lecture des codes-barres par la caméra d\'un téléphone.', 'Envoi des résultats aux parents par SMS ou WhatsApp après levée d\'anonymat.', 'Statistiques pluriannuelles par enseignant et par matière.', 'Nom de domaine propre au collège.']),
+  UL(['Bulletins individuels à partir des moyennes de la synthèse, ou export vers le logiciel de bulletins.', 'Double authentification des comptes de la base en ligne et Firebase App Check.', 'Nom de domaine propre au collège, pour poser les en-têtes de sécurité HTTP.', 'Lecture des codes-barres par la caméra d\'un téléphone.', 'Envoi des résultats aux parents par SMS ou WhatsApp après levée d\'anonymat.', 'Statistiques pluriannuelles par enseignant et par matière.', 'Nom de domaine propre au collège.']),
 
   H1('14. Glossaire'),
   table(['Terme', 'Définition'], [
@@ -446,7 +501,9 @@ const body = [
     ['Taux de réussite', 'Part des élèves dont la moyenne atteint 10/20'], ['Matière à problème', 'Matière dont le taux de réussite dans une classe est inférieur à 50 %'],
     ['PBKDF2', 'Calcul normalisé d\'empreinte de mot de passe, lent à dessein pour freiner les essais'],
     ['CSP', 'Politique de sécurité du contenu : liste des sources que le navigateur accepte de charger'], ['HSTS', 'En-tête qui impose au navigateur de revenir toujours en HTTPS'],
-    ['Open Graph', 'Balises qui donnent titre, description et image à l\'aperçu d\'un lien partagé'], ['Sitemap', 'Fichier XML qui liste les pages publiques à l\'intention des moteurs de recherche']
+    ['Open Graph', 'Balises qui donnent titre, description et image à l\'aperçu d\'un lien partagé'], ['WCAG 2.2', 'Règles internationales d\'accessibilité des contenus web, niveau AA visé'],
+    ['Lighthouse', 'Outil de Google qui mesure vitesse, accessibilité, bonnes pratiques et référencement d\'une page'], ['Champ piège', 'Champ invisible pour un humain ; un robot qui le remplit se trahit'],
+    ['Clickjacking', 'Piège qui affiche un site dans le cadre d\'un autre pour détourner les clics'], ['Sitemap', 'Fichier XML qui liste les pages publiques à l\'intention des moteurs de recherche']
   ], [W(.26), W(.74)], { firstBold: true, caption: 'Glossaire' }),
 
   H1('Annexe A. Rang des classes dans le code'),

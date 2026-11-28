@@ -9,6 +9,24 @@ Application web du secrétariat des évaluations du second cycle du Collège Fra
 | Site web (GitHub Pages) | https://andje30.github.io/ai721-exam-management/ |
 | Variante Render (site statique) | https://ai721-astra-luz.onrender.com (après création du Blueprint) |
 | Version hors ligne | `livrables/AI721_ASTRA_LUZ_2.0_hors_ligne.html` |
+| Page introuvable | `404.html` (servie par GitHub Pages pour toute adresse inconnue) |
+
+## Version 2.3 : sécurité renforcée et qualité mesurée
+
+| Point | Mise en œuvre et vérification |
+|---|---|
+| Failles des bibliothèques | `npm audit` : jsPDF 2.5.1 (critique) remplacé par 4.2.1, jsPDF-AutoTable 3.8.2 par 5.0.9, Firebase 10.12.2 par 13.4.0 ; SheetJS 0.18.5 (pollution de prototype, ReDoS, correctif absent de npm) remplacé par un module interne et fflate 0.8.3 |
+| Autres protections | données neutralisées (chevrons, caractères de contrôle, longueurs), clés `__proto__` rejetées, sessions signées, comparaison d'empreintes en temps constant, anti-clickjacking, politique de sécurité par empreintes dans la version hors ligne, bibliothèques embarquées dans la version claude.ai, règles Firestore resserrées, sauvegardes et fichiers importés contrôlés (bombe de décompression, taille) |
+| 11. Images compressées | JPEG progressifs, PNG optimisés, icône adaptée aux écrans denses |
+| 12. Vitesse de chargement | Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100, SEO 100 ; code minifié, scripts différés |
+| 13. Contraste des couleurs | axe-core, WCAG 2.2 AA : 0 violation sur 11 écrans, thèmes clair et sombre |
+| 14. Site adapté au mobile | iPhone SE, Galaxy S8, Pixel 7, iPad Mini : aucun débordement, cibles tactiles conformes |
+| 15. Page 404 personnalisée | `404.html` autonome, liens recalculés selon l'adresse |
+| 16. Liens cassés | contrôle automatique des liens internes à chaque construction, publication bloquée en cas d'erreur |
+| 17. Validation des formulaires | champs obligatoires, formats, plages, doublons ; message sous le champ |
+| 18. Protection anti-spam | champ piège, délai minimal, limitation des essais et des liens de réinitialisation |
+| 19. Mesure d'audience | compteurs internes anonymes (écran « Mesure d'audience ») et GoatCounter facultatif, avec accord |
+| 20. Un seul appel à l'action | page d'accès : « Se connecter » ; la démonstration devient un bouton secondaire |
 
 ## Version 2.2 : publication conforme
 

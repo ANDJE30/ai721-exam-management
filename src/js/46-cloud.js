@@ -7,7 +7,7 @@ const ROLES = {
   lecture: 'Lecture seule', attente: 'En attente', desactive: 'Compte désactivé'
 };
 const LIBS = {
-  jspdf: 'vendor/jspdf.umd.min.js', autotable: 'vendor/jspdf.plugin.autotable.min.js', xlsx: 'vendor/xlsx.full.min.js',
+  jspdf: 'vendor/jspdf.umd.min.js', autotable: 'vendor/jspdf.plugin.autotable.min.js', zip: 'vendor/fflate.min.js',
   fbapp: 'vendor/firebase-app-compat.js', fbauth: 'vendor/firebase-auth-compat.js', fbstore: 'vendor/firebase-firestore-compat.js'
 };
 const _loaded = {};
@@ -17,7 +17,6 @@ function loadScript(src) {
   return _loaded[src];
 }
 async function ensurePdfLibs() { if (!window.jspdf) await loadScript(LIBS.jspdf); if (!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable)) await loadScript(LIBS.autotable); }
-async function ensureXlsx() { if (!window.XLSX) await loadScript(LIBS.xlsx); }
 
 /* Firestore refuse les tableaux imbriqués : [[a,b],[c,d]] devient [{__a:[a,b]},{__a:[c,d]}] */
 function fbEncode(v) {
@@ -27,7 +26,7 @@ function fbEncode(v) {
 }
 function fbDecode(v) {
   if (Array.isArray(v)) return v.map(fbDecode);
-  if (v && typeof v === 'object') { const ks = Object.keys(v); if (ks.length === 1 && ks[0] === '__a' && Array.isArray(v.__a)) return fbDecode(v.__a); const o = {}; for (const [k, x] of Object.entries(v)) o[k] = fbDecode(x); return o; }
+  if (v && typeof v === 'object') { const ks = Object.keys(v); if (ks.length === 1 && ks[0] === '__a' && Array.isArray(v.__a)) return fbDecode(v.__a); const o = {}; for (const [k, x] of Object.entries(v)) { if (!UNSAFE_KEYS.has(k)) o[k] = fbDecode(x); } return o; }
   return v;
 }
 function fbErr(e) {
@@ -55,13 +54,13 @@ class CloudStore {
     return true;
   }
   async get(path) { try { const s = await this.db.doc(path).get(); return s.exists ? fbDecode(s.data()) : null; } catch (e) { return null; } }
-  async set(path, data) { return this._w(this.db.doc(path).set(fbEncode(clone(data)))); }
-  async update(path, partial) { return this._w(this.db.doc(path).set(fbEncode(clone(partial)), { merge: true })); }
+  async set(path, data) { return this._w(this.db.doc(path).set(fbEncode(sanitizeDeep(clone(data))))); }
+  async update(path, partial) { return this._w(this.db.doc(path).set(fbEncode(sanitizeDeep(clone(partial))), { merge: true })); }
   async delete(path) { return this._w(this.db.doc(path).delete()); }
   /* Écritures groupées : lots de 40 documents au plus, 8 Mo au plus par lot */
   async setMany(entries) {
     let b = this.db.batch(), n = 0, size = 0; const commits = [];
-    for (const [p, d] of entries) { const enc = fbEncode(clone(d)); const sz = JSON.stringify(enc).length; if (n && (n >= 40 || size + sz > 8e6)) { commits.push(b.commit()); b = this.db.batch(); n = 0; size = 0; } b.set(this.db.doc(p), enc); n++; size += sz; }
+    for (const [p, d] of entries) { const enc = fbEncode(sanitizeDeep(clone(d))); const sz = JSON.stringify(enc).length; if (n && (n >= 40 || size + sz > 8e6)) { commits.push(b.commit()); b = this.db.batch(); n = 0; size = 0; } b.set(this.db.doc(p), enc); n++; size += sz; }
     if (n) commits.push(b.commit());
     return this._w(Promise.all(commits), 180000);
   }
